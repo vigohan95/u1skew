@@ -41,18 +41,23 @@ def _fix(ns) -> int:
             file=sys.stderr,
         )
         return 3
+    summary = (
+        f"u1skew: xy={skew.xy:.6g} ({angle_from_factor(skew.xy):+.3f} deg); "
+        f"{rep.lines_changed} lines changed, {rep.moves_xy_added} moves got a missing X/Y, "
+        f"{rep.arcs_flattened} arcs -> {rep.arc_segments} segments, max shift {rep.max_shift:.3f} mm"
+    )
+    if ns.dry_run:
+        print(summary + " (dry run, nothing written)", file=sys.stderr)
+        for w in rep.warnings[:5]:
+            print(f"u1skew: warning: {w}", file=sys.stderr)
+        return 0
     dest = ns.output or ns.gcode
     d = os.path.dirname(os.path.abspath(dest))
     fd, tmp = tempfile.mkstemp(dir=d, suffix=".u1skew")
     with os.fdopen(fd, "w", encoding="utf-8", errors="surrogateescape", newline="") as f:
         f.write(out)
     os.replace(tmp, dest)
-    print(
-        f"u1skew: xy={skew.xy:.6g} ({angle_from_factor(skew.xy):+.3f} deg); "
-        f"{rep.lines_changed} lines changed, {rep.moves_xy_added} moves got a missing X/Y, "
-        f"{rep.arcs_flattened} arcs -> {rep.arc_segments} segments, max shift {rep.max_shift:.3f} mm",
-        file=sys.stderr,
-    )
+    print(summary, file=sys.stderr)
     for w in rep.warnings[:5]:
         print(f"u1skew: warning: {w}", file=sys.stderr)
     return 0
@@ -81,6 +86,8 @@ def main(argv=None) -> int:
     fx.add_argument("--no-bounds", action="store_true", help="skip the bed bounds check")
     fx.add_argument("--allow-out-of-bounds", action="store_true")
     fx.add_argument("--chord-tol", type=float, default=0.005, help="max arc flattening error, mm")
+    fx.add_argument("--dry-run", action="store_true",
+                    help="check the file (bounds, arcs, warnings) and report, write nothing")
     fx.add_argument("-o", "--output", help="write here instead of in place")
     fx.add_argument("gcode")
     fx.set_defaults(func=_fix)

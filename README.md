@@ -69,6 +69,8 @@ On Windows you may need the full path to `python.exe`. Orca appends the path of 
 
 Without the slicer: `u1skew fix --xy 0.0035 part.gcode -o part.square.gcode`.
 
+To see what it would do first (bounds check, arc count, largest shift) without touching the file: add `--dry-run`.
+
 ## Tool offsets
 
 The U1 applies each toolhead's XY offset in firmware, after u1skew has corrected the coordinates. That offset itself is not sheared, which leaves an error of `|Δy offset| × xy` in X (and `|Δz| × yz` for XZ/YZ factors). For a 2 mm Y offset and xy = 0.0035 that is 0.007 mm — below what a nozzle can show.
@@ -77,6 +79,7 @@ The U1 applies each toolhead's XY offset in firmware, after u1skew has corrected
 
 - 28 unit tests with an independent printer-replay model as the oracle (every move end point, every arc vertex on the sheared ellipse within ±0.002 mm, no drift over 3,000 relative steps, tool changes and macros, Orca's spiral Z-hop helix, measurement formula recovers a constructed parallelogram).
 - Real U1 files sliced with Snapmaker Orca 2.4.1 and the stock U1 profile (two tools, prime tower, 24 tool changes, `EXCLUDE_OBJECT`, arc fitting off and on): all 19,960 / 14,351 move end points within 0.0005 mm of the transform, every non-move line identical and in order, extrusion total unchanged. The same files through gskewer: 88 / 713 points off by more than 0.01 mm, worst 0.087 / 0.750 mm. Details in `bench/RESULTS.md`.
+- The whole measure → `calc` → `fix` chain, on a simulated out-of-square printer (`bench/closed_loop.py`): a sliced 100 mm test square at 0.115° / 0.286° / 0.573° of skew comes back square to within caliper resolution after one round; with ±0.02 mm caliper error the 95th percentile residual is 0.02°. Applying the factor with the wrong sign doubles the error, so the sign convention is checked end to end. Still a model, not a printer.
 - The default U1 profile has arc fitting off, but Orca's spiral Z-hop still writes `G3 … P1` helices on every travel lift; u1skew flattens them too.
 - Speed: about 715,000 lines in 13 s.
 

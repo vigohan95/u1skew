@@ -289,3 +289,26 @@ def test_z_only_moves_need_no_xy():
     out, rep = correct_text(src, Skew(xy=0.01))
     assert not rep.warnings
     assert "\nG1 Z5 F600\n" in out and "G1 X9.9 Y10" in out
+
+
+def test_cli_dry_run_writes_nothing(tmp_path, capsys):
+    from u1skew.cli import main
+
+    src = "G90\nM83\nG1 X10 Y10 F3000\nG1 Y100 E1\n"
+    f = tmp_path / "a.gcode"
+    f.write_text(src, encoding="utf-8")
+    assert main(["fix", "--xy", "0.01", "--dry-run", str(f)]) == 0
+    assert f.read_text(encoding="utf-8") == src
+    assert "dry run" in capsys.readouterr().err
+    assert main(["fix", "--xy", "0.01", str(f)]) == 0
+    assert f.read_text(encoding="utf-8") != src
+
+
+def test_cli_dry_run_still_reports_out_of_bounds(tmp_path):
+    from u1skew.cli import main
+
+    src = "G90\nM83\nG1 X1 Y1 F3000\nG1 Y200 E1\n"
+    f = tmp_path / "b.gcode"
+    f.write_text(src, encoding="utf-8")
+    assert main(["fix", "--xy", "0.01", "--dry-run", str(f)]) == 3
+    assert f.read_text(encoding="utf-8") == src
