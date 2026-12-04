@@ -32,7 +32,7 @@ Generic G-code skew scripts exist, but in our tests they get three things wrong 
 - **`G90`/`G91`/`G92`/`G28`**: tracked, separately for the input and the rewritten output.
 - **Tool changes and Snapmaker macros** (`T0`–`T3`, `MOVE_TO_DISCARD_FILAMENT_POSITION`, `TIMELAPSE_TAKE_FRAME`, the wipe/prime routines…): passed through byte for byte. The firmware may park or dock the head inside them, so u1skew forgets the XY position after any command it does not know to be motion-free, and leaves the next move alone until one names both X and Y (Orca always emits such a move after a tool change).
 - **`EXCLUDE_OBJECT_*`, `SET_*`, temperature/fan M-codes, comments**: untouched, position kept.
-- **Bounds**: if any corrected move would leave the 270 × 270 mm bed, the file is **not** written and the slicer shows the error. Move the part toward the centre or pass `--allow-out-of-bounds`.
+- **Bounds**: if any corrected move would leave the 270 × 270 mm bed, the file is **not** written and the slicer shows the error. Move the part toward the centre or pass `--allow-out-of-bounds`. On another printer (J1, A350…), give your own bed size: `--bed-x 300 --bed-y 200`.
 - **Twice**: a marker comment is added to the top; running it again on the same file is refused.
 
 ## Install
