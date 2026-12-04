@@ -20,7 +20,9 @@ def moves(path):
     return out
 
 orig, fixed, f = moves(sys.argv[1]), moves(sys.argv[2]), float(sys.argv[3])
-print(f"extrusion moves: orig {len(orig)}, fixed {len(fixed)}")
+print(f"records with E growing: orig {len(orig)}, fixed {len(fixed)}")
+if len(orig) != len(fixed):
+    sys.exit("counts differ: the files do not pair 1:1 (extruding arcs?); use trace_path.py")
 n = min(len(orig), len(fixed))
 worst_res = worst_y = worst_z = worst_e = 0.0
 max_dx = 0.0

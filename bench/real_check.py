@@ -72,6 +72,8 @@ def replay(text, forget_on_macro):
                     pos[a] = w[a]
             if "E" in w:
                 e_last = w["E"]
+            elif not w:
+                e_last = 0.0  # bare G92 zeroes E too
         elif head in ("G0", "G1", "G2", "G3"):
             for a in ("X", "Y"):
                 if a in w:
@@ -91,6 +93,7 @@ def replay(text, forget_on_macro):
                     e_last = w["E"]
                 else:
                     e_total += w["E"]
+                    e_last += w["E"]
         elif forget_on_macro and not SAFE.match(head):
             pos = {"X": None, "Y": None}
     return trace, e_total

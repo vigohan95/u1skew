@@ -65,20 +65,23 @@ This is still a model of a printer, not a printer.
 
 ## Through the U1 firmware (`bench/trace_diff.py`, `bench/trace_path.py`)
 
-The two real U1 files above, original and after `u1skew fix --xy 0.005` (0.3.1), run through [U1 Dry Run](https://github.com/DesignMaster-Solutions/u1-dryrun) (e84f74d): Snapmaker's own u1-klipper at 7ac453b (firmware 2.1.0) in Klipper batch mode with the stock `printer.cfg`. Heating, homing waits and the hardware it doesn't have are skipped by the runner; this checks what the firmware does with the moves, not how the print looks.
+The two real U1 files above, original and after `u1skew fix --xy 0.005` (0.3.1), run through [U1 Dry Run](https://github.com/DesignMaster-Solutions/u1-dryrun) (e84f74d): Snapmaker's own u1-klipper at 7ac453b (firmware 2.1.0) in Klipper batch mode with the stock `printer.cfg`. The runner keeps the state commands before the first layer (M83, G90, G92 …) but replaces the start sequence: wiping, probing and the start purge are skipped, and each report lists the hardware commands it could not exercise. So this checks what the firmware's motion code does with the moves of this file, not the whole start sequence and not how the print looks. The fixed files are byte-identical with and without the 0.3.1 tool-change / gcode-state guard below.
 
 | file | firmware verdict | moves | tool changes | motion time | extruder / extruder1 filament |
 |---|---|---|---|---|---|
-| arc fitting off, original | clean, exit 0 | 20,563 | 20 | 702 s | 963 / 744 mm |
-| arc fitting off, fixed | clean, exit 0 | 21,651 | 20 | 702 s | 963 / 744 mm |
-| arc fitting on, original | clean, exit 0 | 22,983 | 20 | 702 s | 963 / 744 mm |
-| arc fitting on, fixed | clean, exit 0 | 21,648 | 20 | 703 s | 963 / 744 mm |
+| arc fitting off, original | clean, exit 0 | 20,563 | 20 | 702.4 s | 963 / 744 mm |
+| arc fitting off, fixed | clean, exit 0 | 21,651 | 20 | 702.3 s | 963 / 744 mm |
+| arc fitting on, original | clean, exit 0 | 22,983 | 20 | 702.3 s | 963 / 744 mm |
+| arc fitting on, fixed | clean, exit 0 | 21,648 | 20 | 702.7 s | 963 / 744 mm |
+| arc fitting on, fixed by 0.3.0 | clean, exit 0 | 21,648 | 20 | 771 s | 8,281 / 744 mm |
 
 Reproduce: build U1 Dry Run as its README says, run `run.py FILE.gcode --out DIR` for each file, then `python bench/trace_diff.py ORIG/trace.txt FIXED/trace.txt 0.005` (arc fitting off) or `bench/trace_path.py` (arc fitting on).
 
-Toolhead positions the firmware actually reached (its move trace), extrusion moves only:
+Move targets recorded by the batch replay (its move trace), records where E grows only:
 
-- Arc fitting off: 17,980 extrusion moves in both runs, paired in order. Every X moved by −0.005 × Y to within 0.0005 mm (largest shift 0.836 mm); Y, Z and E per move identical; same head on every pair.
-- Arc fitting on: the firmware cuts the original arcs into its own 0.5 mm chords (`[gcode_arcs] resolution: 0.5`), so moves don't pair. Instead every end point of the fixed run, un-sheared (x + 0.005·y), was measured against the original run's extrusion path on the same layer and head: 17,997 points, worst 0.011 mm, 10 over 0.01 mm. That is the chord sag of the firmware's 0.5 mm segments on small arcs (0.25² / 2r ≈ 0.010 mm at r = 3 mm), not a skew error.
+- Arc fitting off: 17,980 records in both runs (181 of them E-only, no XY), paired in order; the script refuses if the counts differ. None of the 39 arcs in this file extrude, which is why they pair. Every X moved by −0.005 × Y to within 0.0005 mm (largest shift 0.836 mm); Y, Z and E per move identical; same head on every pair.
+- Arc fitting on: the firmware cuts the original arcs into its own 0.5 mm chords (`[gcode_arcs] resolution: 0.5`), so moves don't pair. Instead every end point of the fixed run, un-sheared (x + 0.005·y), was measured against the original run's extrusion path on the same layer and head: 17,997 points, worst 0.011 mm, 10 over 0.01 mm. All 10 come from one source arc (radius 5.195 mm). The firmware splits an arc into floor(length / 0.5) segments, so its chords there are 0.681 mm long, with a sag of 0.0112 mm; the measured distance is 0.0110 mm. This is one-way (fixed end points to the original path), so it shows the end points sit on the original path, sheared, not that every original segment is covered.
 
-With 0.3.0 the arc-fitting-on fixed file also ran clean, but the firmware counted 8,281 mm of filament on extruder instead of 963 mm and 771 s of motion. That is the M83/G90 bug described above, and the reason 0.3.1 exists.
+With 0.3.0 the arc-fitting-on fixed file also ran clean (re-run kept as the last table row), but with 8,281 mm of filament on extruder instead of 963 mm and 771 s of motion. That is the M83/G90 bug described above, and the reason 0.3.1 exists.
+
+0.3.1 also follows `SAVE_GCODE_STATE` / `RESTORE_GCODE_STATE` (they carry the E mode in Klipper), and refuses to split an extruding arc in absolute E right after a tool change or macro, where the firmware's logical E has been reset. Neither happens in stock U1 files, which use relative E.

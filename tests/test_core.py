@@ -322,3 +322,18 @@ def test_m83_survives_g90_on_arcs():
           for w in l.split(";")[0].split() if w.startswith("E")]
     assert abs(sum(es) - 4.0) < 1e-3
     assert max(es) < 3.0
+
+
+def test_restore_gcode_state_brings_back_relative_e():
+    src = ("M83\nG90\nG1 X100 Y100 Z0.3\nSAVE_GCODE_STATE NAME=s\nM82\nG92 E0\n"
+           "RESTORE_GCODE_STATE NAME=s\nG1 X100 Y100\nG3 X120 Y100 I10 J0 E3\n")
+    out, _ = correct_text(src, Skew(xy=0.005))
+    es = [float(w[1:]) for l in out.splitlines() if l.startswith("G1")
+          for w in l.split(";")[0].split() if w.startswith("E")]
+    assert abs(sum(es) - 3.0) < 1e-3
+
+
+def test_absolute_e_arc_after_tool_change_is_refused():
+    src = "M82\nG90\nG92 E0\nG1 X100 Y100 Z0.3 E5\nT1\nG1 X100 Y100\nG3 X120 Y100 I10 J0 E8\n"
+    with pytest.raises(SkewError):
+        correct_text(src, Skew(xy=0.005))

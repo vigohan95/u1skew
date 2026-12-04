@@ -172,6 +172,8 @@ class Corrector:
     def _reset_state(self):
         self.abs_xyz = True
         self.abs_extrude = True
+        self.saved_state = {}
+        self.mode_unknown = False  # RESTORE of a state saved before this file
         # logical position of the input stream, per axis (None = unknown)
         self.pos = {a: None for a in AXES}
         self.e = 0.0
@@ -181,6 +183,25 @@ class Corrector:
         # last emitted logical output position (rounded, as the printer sees it)
         self.out_pos = {a: None for a in AXES}
         self.plane = 17
+
+    def _gcode_state(self, body: str):
+        # SAVE/RESTORE_GCODE_STATE carry the G90/G91 and M82/M83 flags in Klipper.
+        m = re.match(r"(SAVE|RESTORE)_GCODE_STATE\b(.*)", body, re.IGNORECASE)
+        if not m:
+            return
+        nm = re.search(r"NAME=(\S+)", m.group(2), re.IGNORECASE)
+        name = nm.group(1).lower() if nm else "default"
+        if m.group(1).upper() == "SAVE":
+            self.saved_state[name] = (self.abs_xyz, self.abs_extrude)
+        elif name in self.saved_state:
+            self.abs_xyz, self.abs_extrude = self.saved_state[name]
+        else:
+            self.mode_unknown = True
+
+    def _next_e(self, e: float):
+        if self.abs_e:
+            return e
+        return None if self.e is None else self.e + e
 
     @property
     def abs_e(self) -> bool:
@@ -204,8 +225,12 @@ class Corrector:
         cmd = _parse(line)
         if cmd is None or cmd.letter not in ("G", "M"):
             body = line.split(";", 1)[0].strip()
+            self._gcode_state(body)
             if body and not _NO_XY_MOTION.match(body):
                 self._forget_xy()
+                # A tool change resets the firmware's logical E, and a macro may
+                # move E itself, so an absolute E value after it is not ours to split.
+                self.e = None
             return [line]
         code = cmd.code
         # Klipper (gcode_move.py) keeps G90/G91 and M82/M83 as two flags; E is
@@ -219,9 +244,11 @@ class Corrector:
             return [line]
         if code == "M82":
             self.abs_extrude = True
+            self.mode_unknown = False
             return [line]
         if code == "M83":
             self.abs_extrude = False
+            self.mode_unknown = False
             return [line]
         if code in ("G17", "G18", "G19"):
             self.plane = int(code[1:])
@@ -316,7 +343,7 @@ class Corrector:
         has_xyz = any(cmd.get(a) is not None for a in AXES)
         if cmd.get("E") is not None:
             e = cmd.get("E")
-            self.e = e if self.abs_e else self.e + e
+            self.e = self._next_e(e)
         if not has_xyz:
             return [line]
         if cmd.get("X") is None and cmd.get("Y") is None and not (self.skew.xz or self.skew.yz):
@@ -382,7 +409,7 @@ class Corrector:
             self.pos.update(tgt)
             if cmd.get("E") is not None:
                 e = cmd.get("E")
-                self.e = e if self.abs_e else self.e + e
+                self.e = self._next_e(e)
             return [line]
         if self.plane != 17:
             raise SkewError(f"line {no}: arcs outside the XY plane (G{self.plane}) are not supported")
@@ -427,6 +454,11 @@ class Corrector:
             max_step = 2 * math.acos(max(-1.0, 1 - self.chord_tol / (radius * stretch)))
             n = max(1, math.ceil(abs(sweep) / max_step))
         e_word = cmd.get("E")
+        if e_word is not None and self.mode_unknown:
+            raise SkewError(f"line {no}: extruding arc after RESTORE_GCODE_STATE of a state saved outside this file")
+        if e_word is not None and self.abs_e and self.e is None:
+            raise SkewError(f"line {no}: extruding arc in absolute E (M82) right after a tool change or macro; "
+                            "slice with relative E (M83) or turn arc fitting off")
         e_start = self.e
         if e_word is not None:
             e_total = (e_word - self.e) if self.abs_e else e_word
@@ -471,7 +503,7 @@ class Corrector:
             rep.max_shift = max(rep.max_shift, math.hypot(out["X"] + self.out_off["X"] - m["X"], out["Y"] + self.out_off["Y"] - m["Y"]))
             lines.append(self._emit_move("G1", out, seg, cmd.comment if k == n else "", True, rep, no))
         if e_word is not None:
-            self.e = e_start + e_total
+            self.e = None if e_start is None else e_start + e_total
         return lines
 
 
