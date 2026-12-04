@@ -14,7 +14,7 @@ def simulate(text):
     Supports what the tests emit: G90/G91, M82/M83, G92, G0/G1 and G2/G3
     (arcs are recorded only by their end point).
     """
-    absolute, abs_e = True, True
+    absolute, abs_extrude = True, True  # two flags, as in Klipper's gcode_move.py
     pos = {"X": 0.0, "Y": 0.0, "Z": 0.0}
     off = {"X": 0.0, "Y": 0.0, "Z": 0.0}
     e = 0.0
@@ -26,13 +26,13 @@ def simulate(text):
         words = dict((w[0].upper(), float(w[1:])) for w in line.split()[1:])
         code = line.split()[0].upper()
         if code == "G90":
-            absolute = abs_e = True
+            absolute = True
         elif code == "G91":
-            absolute = abs_e = False
+            absolute = False
         elif code == "M82":
-            abs_e = True
+            abs_extrude = True
         elif code == "M83":
-            abs_e = False
+            abs_extrude = False
         elif code == "G92":
             for a in "XYZ":
                 if a in words:
@@ -45,7 +45,7 @@ def simulate(text):
                 if a in words:
                     pos[a] = words[a] if absolute else pos[a] + words[a]
             if "E" in words:
-                e = words["E"] if abs_e else e + words["E"]
+                e = words["E"] if (absolute and abs_extrude) else e + words["E"]
             trace.append((pos["X"] + off["X"], pos["Y"] + off["Y"], pos["Z"] + off["Z"], e))
     return trace
 
@@ -312,3 +312,13 @@ def test_cli_dry_run_still_reports_out_of_bounds(tmp_path):
     f.write_text(src, encoding="utf-8")
     assert main(["fix", "--xy", "0.01", "--dry-run", str(f)]) == 3
     assert f.read_text(encoding="utf-8") == src
+
+
+def test_m83_survives_g90_on_arcs():
+    # U1 start G-code sends M83 and later G90; Klipper keeps E relative.
+    src = "M83\nG90\nG1 X100 Y100 Z0.3\nG3 X120 Y100 I10 J0 E3\nG1 X130 E1\n"
+    out, _ = correct_text(src, Skew(xy=0.005))
+    es = [float(w[1:]) for l in out.splitlines() if l.startswith("G1")
+          for w in l.split(";")[0].split() if w.startswith("E")]
+    assert abs(sum(es) - 4.0) < 1e-3
+    assert max(es) < 3.0

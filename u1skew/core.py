@@ -171,7 +171,7 @@ class Corrector:
     # -- state ------------------------------------------------------------
     def _reset_state(self):
         self.abs_xyz = True
-        self.abs_e = True
+        self.abs_extrude = True
         # logical position of the input stream, per axis (None = unknown)
         self.pos = {a: None for a in AXES}
         self.e = 0.0
@@ -181,6 +181,10 @@ class Corrector:
         # last emitted logical output position (rounded, as the printer sees it)
         self.out_pos = {a: None for a in AXES}
         self.plane = 17
+
+    @property
+    def abs_e(self) -> bool:
+        return self.abs_xyz and self.abs_extrude
 
     def _forget_xy(self):
         for a in ("X", "Y"):
@@ -204,19 +208,20 @@ class Corrector:
                 self._forget_xy()
             return [line]
         code = cmd.code
+        # Klipper (gcode_move.py) keeps G90/G91 and M82/M83 as two flags; E is
+        # relative if either says so. G90 does not undo an earlier M83: U1 files
+        # send M83 then G90, and treating that as absolute E broke arc extrusion.
         if code == "G90":
             self.abs_xyz = True
-            self.abs_e = True  # G90 also sets absolute E on Marlin/Klipper
             return [line]
         if code == "G91":
             self.abs_xyz = False
-            self.abs_e = False
             return [line]
         if code == "M82":
-            self.abs_e = True
+            self.abs_extrude = True
             return [line]
         if code == "M83":
-            self.abs_e = False
+            self.abs_extrude = False
             return [line]
         if code in ("G17", "G18", "G19"):
             self.plane = int(code[1:])

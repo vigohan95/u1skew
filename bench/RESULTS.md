@@ -22,8 +22,10 @@ Every move end point and the position at every non-move line, compared with the 
 |---|---|---|---|---|---|---|
 | arc fitting off | u1skew | 19,960 | 0.0005 mm | 0 | yes | unchanged |
 | arc fitting off | gskewer | 19,960 | 0.087 mm | 88 | – | – |
-| arc fitting on | u1skew | 14,351 | 0.0005 mm | 0 | yes | unchanged |
+| arc fitting on | u1skew | 14,351 | 0.0005 mm | 0 | yes | unchanged (0.3.1; see below) |
 | arc fitting on | gskewer | 14,351 | 0.750 mm | 713 | – | – |
+
+Up to 0.3.0 the arc-fitting-on row was wrong about extrusion. u1skew and this check both assumed G90 resets E to absolute; Klipper keeps G90/G91 and M82/M83 as separate flags, and the U1 start G-code sends M83 then G90. Flattened extruding arcs therefore got cumulative E values: 1,721.95 mm in, 9,040.35 mm out. The firmware run below caught it; 0.3.1 fixes the parser and this check, and adds a regression test.
 
 (0.0005 mm is the 3-decimal rounding of the output. gskewer also leaves every arc as a circle; that shape error is not in this table, see the synthetic table above.)
 
@@ -43,9 +45,13 @@ Model: `bench/square_stl.py` (100 × 100 mm hollow square, 6 mm walls, 2 mm tall
 | 0.005 (0.286°) | +0.68 mm | −0.277° | 0.004831 | +0.00 mm | +0.000° | +1.35 mm |
 | 0.01 (0.573°) | +1.38 mm | −0.562° | 0.009803 | +0.00 mm | +0.000° | +2.76 mm |
 
-One round undershoots the factor by 2–8 % (0.01 mm rounding, and the sliced corners are not perfect points). What's left is 0.015–0.019 mm of X drift over the 100 mm edge, under what calipers resolve, so a second round would read the same numbers. Flipping the sign doubles the error, as it should.
+"after: AC−BD +0.00 mm" means the two diagonals read the same once each is rounded to 0.01 mm. It does not mean the square is exact: the model still has 0.0153 / 0.0169 / 0.0197 mm of X drift over the 100 mm edge, and whether real calipers can see that is not something this model can say.
 
-Caliper error ±0.02 mm on each reading before rounding, 200 trials per skew (`--seed 1`):
+One round undershoots the factor by 7.65 % / 3.39 % / 1.97 %. Most of it is a fixed offset from the slice, not from the skew: with k = 0 the corner picked as C is the end of the first-layer seam, 0.040 mm short of the corner, so the unrounded diagonals already differ by −0.0283 mm and `calc` would return −0.000201. Every skewed case is short by that same 0.000201 before rounding. The slice used `elefant_foot_compensation = 0`; other settings move the corners differently.
+
+Flipping the sign doubles the error, as it should. That catches one sign error in the chain; two that cancel would not show here.
+
+Caliper error: each of the three lengths gets its own uniform ±0.02 mm error, then is rounded to 0.01 mm; 200 trials per skew (`--seed 1`). The residual angle is atan(|k − f|); the AC−BD column is |k − f| × edge × √2.
 
 | printer skew | residual angle, median | residual angle, 95th pct | residual AC−BD, 95th pct |
 |---|---|---|---|
@@ -53,6 +59,26 @@ Caliper error ±0.02 mm on each reading before rounding, 200 trials per skew (`-
 | 0.005 | 0.010° | 0.022° | 0.05 mm |
 | 0.01 | 0.011° | 0.023° | 0.06 mm |
 
-So with ordinary calipers one print-measure-fix round gets you to about 0.02°, whatever the starting skew.
+Share of trials at or under 0.020°: 86 % / 89.5 % / 89.5 %. Run from the repo root with `python -m bench.closed_loop <file.gcode>`.
 
 This is still a model of a printer, not a printer.
+
+## Through the U1 firmware (`bench/trace_diff.py`, `bench/trace_path.py`)
+
+The two real U1 files above, original and after `u1skew fix --xy 0.005` (0.3.1), run through [U1 Dry Run](https://github.com/DesignMaster-Solutions/u1-dryrun) (e84f74d): Snapmaker's own u1-klipper at 7ac453b (firmware 2.1.0) in Klipper batch mode with the stock `printer.cfg`. Heating, homing waits and the hardware it doesn't have are skipped by the runner; this checks what the firmware does with the moves, not how the print looks.
+
+| file | firmware verdict | moves | tool changes | motion time | extruder / extruder1 filament |
+|---|---|---|---|---|---|
+| arc fitting off, original | clean, exit 0 | 20,563 | 20 | 702 s | 963 / 744 mm |
+| arc fitting off, fixed | clean, exit 0 | 21,651 | 20 | 702 s | 963 / 744 mm |
+| arc fitting on, original | clean, exit 0 | 22,983 | 20 | 702 s | 963 / 744 mm |
+| arc fitting on, fixed | clean, exit 0 | 21,648 | 20 | 703 s | 963 / 744 mm |
+
+Reproduce: build U1 Dry Run as its README says, run `run.py FILE.gcode --out DIR` for each file, then `python bench/trace_diff.py ORIG/trace.txt FIXED/trace.txt 0.005` (arc fitting off) or `bench/trace_path.py` (arc fitting on).
+
+Toolhead positions the firmware actually reached (its move trace), extrusion moves only:
+
+- Arc fitting off: 17,980 extrusion moves in both runs, paired in order. Every X moved by −0.005 × Y to within 0.0005 mm (largest shift 0.836 mm); Y, Z and E per move identical; same head on every pair.
+- Arc fitting on: the firmware cuts the original arcs into its own 0.5 mm chords (`[gcode_arcs] resolution: 0.5`), so moves don't pair. Instead every end point of the fixed run, un-sheared (x + 0.005·y), was measured against the original run's extrusion path on the same layer and head: 17,997 points, worst 0.011 mm, 10 over 0.01 mm. That is the chord sag of the firmware's 0.5 mm segments on small arcs (0.25² / 2r ≈ 0.010 mm at r = 3 mm), not a skew error.
+
+With 0.3.0 the arc-fitting-on fixed file also ran clean, but the firmware counted 8,281 mm of filament on extruder instead of 963 mm and 771 s of motion. That is the M83/G90 bug described above, and the reason 0.3.1 exists.

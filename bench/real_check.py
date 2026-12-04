@@ -33,7 +33,7 @@ def replay(text, forget_on_macro):
     their end point: in u1skew output the chords of a flattened arc are
     collapsed to the last one, so both files give the same number of points.
     The arc shape itself is covered by the unit tests."""
-    absolute, abs_e = True, True
+    absolute, abs_extrude = True, True  # two flags, as in Klipper's gcode_move.py
     pos = {"X": None, "Y": None}
     off = {"X": 0.0, "Y": 0.0}
     e_total, e_last = 0.0, 0.0
@@ -53,13 +53,13 @@ def replay(text, forget_on_macro):
             trace.append(None if None in pos.values()
                          else (round(pos["X"] + off["X"], 6), round(pos["Y"] + off["Y"], 6)))
         if head == "G90":
-            absolute = abs_e = True
+            absolute = True
         elif head == "G91":
-            absolute = abs_e = False
+            absolute = False
         elif head == "M82":
-            abs_e = True
+            abs_extrude = True
         elif head == "M83":
-            abs_e = False
+            abs_extrude = False
         elif head == "G28":
             for a in ("X", "Y"):
                 if a in w or not any(k in w for k in "XYZ"):
@@ -86,7 +86,7 @@ def replay(text, forget_on_macro):
                     trace.append(None if None in pos.values()
                                  else (round(pos["X"] + off["X"], 6), round(pos["Y"] + off["Y"], 6)))
             if "E" in w:
-                if abs_e:
+                if absolute and abs_extrude:
                     e_total += w["E"] - e_last
                     e_last = w["E"]
                 else:
