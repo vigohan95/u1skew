@@ -85,3 +85,13 @@ Move targets recorded by the batch replay (its move trace), records where E grow
 With 0.3.0 the arc-fitting-on fixed file also ran clean (re-run kept as the last table row), but with 8,281 mm of filament on extruder instead of 963 mm and 771 s of motion. That is the M83/G90 bug described above, and the reason 0.3.1 exists.
 
 0.3.1 also follows `SAVE_GCODE_STATE` / `RESTORE_GCODE_STATE` (they carry the E mode in Klipper), and refuses to split an extruding arc in absolute E right after a tool change or macro, where the firmware's logical E has been reset. Neither happens in stock U1 files, which use relative E.
+
+## The U1 Dry Run example files (`bench/DRYRUN_AB.md`)
+
+Same runner, all 24 example files it ships (Snapmaker Orca 2.4.0–2.4.2, OrcaSlicer 2.4.2 / 2.5.0-rc, 929,618 lines together), each original vs `fix --xy 0.005` by 0.3.1 and by 0.3.0. Full per-file table in `bench/DRYRUN_AB.md`.
+
+- `fix` exited 0 on all 24 and refused nothing. It flattened 1,281 arcs; 57 of them extrude (OrcaSlicer files with arc fitting on), the rest are travel arcs, most of them the full-circle spiral lifts Orca writes as `G3 Z… I… J… P1`. Largest XY shift per file 0.60–1.29 mm.
+- 23 files replayed to the end in all three versions: filament per head identical to the 0.1 mm the report prints (361,986 mm in total, both sides), tool changes identical, 0 firmware errors before and after. The runner's surface-scar findings are the same count before and after (6 files have 1–2 each in the original too).
+- Motion time: 86,557.3 s original, 86,534.7 s fixed, summed over the 23. 16 files within 1 s. Four within +1.2 to +1.9 s. The three `no-sparse-layers` files are 10.8 s (0.52 %) faster; each has 199 spiral-lift arcs, which reach the firmware as u1skew's lines instead of the firmware's own 0.5 mm arc segments.
+- `brim-by-object-orcaslicer-2.5.0-rc` hits the runner's 900 s compute limit in all three replays, original included, so it is not counted above.
+- 0.3.0 wrote byte-identical files to 0.3.1 here. In all 24, the extruding arcs come after an `M83` that follows the last `G90`, so the M83/G90 bug never triggers. In the Snapmaker Orca 2.4.1 arc-fitting file above, all 571 extruding arcs come after a `G90`. None of these 24 is a Snapmaker Orca slice with arc fitting on, so they do not tell how common that is.
