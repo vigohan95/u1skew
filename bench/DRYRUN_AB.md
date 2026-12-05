@@ -34,3 +34,15 @@ Columns: arcs in the input (how many of them extrude); what `fix` 0.3.1 did (exi
 | tower-right-edge-orcaslicer-2.5.0-rc.gcode | 0 (0) | rc 0, 0 arcs split, shift 1.029 | 32341.3 / 7038.2 | 32341.3 / 7037.8 | 32341.3 / 7037.8 | 0/0/0 | 0/0/0 | 15/15 |
 
 Reproduce: `python -m u1skew fix --xy 0.005 FILE.gcode -o FIXED.gcode`, then `run.py FILE.gcode --out A` and `run.py FIXED.gcode --out B` in U1 Dry Run, and compare `report.json`.
+
+## Arc fitting on, single head (2026-12-05)
+
+None of the 24 examples is a Snapmaker Orca slice with arc fitting on, so I sliced three round parts myself: Snapmaker Orca 2.4.1 command line, stock U1 0.4 printer, 0.20mm Standard with `enable_arc_fitting = 1`, Generic PLA, one head. Parts: a 60/40 mm ring 4 mm tall, a 40 mm disc 8 mm tall, a 90 × 30 mm stadium 3 mm tall. Same runner, same `fix --xy 0.005`.
+
+| file | arcs (with E) | fix 0.3.1 | orig E mm / time s | 0.3.1 E / time | 0.3.0 E / time | errors o/31/30 | scars o/31/30 | TC o/31 |
+|---|---|---|---|---|---|---|---|---|
+| knob-arcfit-sm241.gcode | 1160 (1121) | rc 0, 1160 arcs split, shift 0.779 | 1665.9 / 521.7 | 1665.9 / 522.1 | 1665.9 / 522.1 | 0/0/0 | 0/0/0 | 0/0 |
+| ring-arcfit-sm241.gcode | 1454 (1435) | rc 0, 1454 arcs split, shift 0.829 | 1625.7 / 494.2 | 1625.7 / 494.2 | 1625.7 / 494.2 | 0/0/0 | 0/0/0 | 0/0 |
+| stadium-arcfit-sm241.gcode | 545 (531) | rc 0, 545 arcs split, shift 0.754 | 2121.0 / 491.8 | 2121.0 / 492.5 | 2121.0 / 492.5 | 0/0/0 | 0/0/0 | 0/0 |
+
+0.3.0 and 0.3.1 write byte-identical files here. In a one-head slice the start G-code's last G90 comes before its `M83`, and nothing after that touches the E mode. The two-head file in RESULTS.md is different: each tool-change block does `G91` / `G90` for its Z lift after the `M83`, and that is where 0.3.0 switched E back to absolute. So the old bug needs arc fitting on and a tool-change block.
