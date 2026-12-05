@@ -61,6 +61,10 @@ Caliper error: each of the three lengths gets its own uniform ±0.02 mm error, t
 
 Share of trials at or under 0.020°: 86 % / 89.5 % / 89.5 %. Run from the repo root with `python -m bench.closed_loop <file.gcode>`.
 
+![closed loop](closed_loop.png)
+
+Chart: `python -m bench.closed_loop_chart <file.gcode> bench/closed_loop.png` (same seed, same numbers as the tables).
+
 This is still a model of a printer, not a printer.
 
 ## Through the U1 firmware (`bench/trace_diff.py`, `bench/trace_path.py`)
