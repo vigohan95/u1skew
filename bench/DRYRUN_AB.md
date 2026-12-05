@@ -1,10 +1,10 @@
 # u1skew on the U1 Dry Run example files
 
-All 24 `.gcode.gz` files in [U1 Dry Run](https://github.com/DesignMaster-Solutions/u1-dryrun) `examples/` at e84f74d: U1 files sliced with Snapmaker Orca 2.4.0–2.4.2 and OrcaSlicer 2.4.2/2.5.0-rc that the runner keeps as regression cases for U1 bug reports (929,618 lines together). Each one was run through `u1skew fix --xy 0.005` with 0.3.1 and with 0.3.0, then the original and both outputs were replayed with U1 Dry Run on u1-klipper 7ac453b (firmware 2.1.0), stock `printer.cfg`, same runner, same settings. 72 replays.
+All 24 `.gcode.gz` files in [U1 Dry Run](https://github.com/DesignMaster-Solutions/u1-dryrun) `examples/` at e84f74d: U1 files sliced with Snapmaker Orca 2.4.0–2.4.2 and OrcaSlicer 2.4.2/2.5.0-rc that the runner keeps as regression cases for U1 bug reports (929,618 lines together). Each one was run through `u1skew fix --xy 0.005` with 0.3.1 and with 0.3.0, then the original and both outputs were replayed with U1 Dry Run on u1-klipper 7ac453b (firmware 2.1.0), the runner's config (the stock `printer.cfg` with sections for missing hardware and services disabled, start sequence replaced), same settings for all. 72 replays.
 
 Columns: arcs in the input (how many of them extrude); what `fix` 0.3.1 did (exit code, arcs it flattened, largest XY shift); filament summed over all heads (mm) and motion time (s) from each replay; firmware errors and surface scars reported by the runner (original / 0.3.1 / 0.3.0); tool changes (original / 0.3.1).
 
-`brim-by-object-orcaslicer-2.5.0-rc` stops at the runner's 900 s compute limit in all three replays (it waits on a second head heating in by-object mode); filament is up to that point.
+`brim-by-object-orcaslicer-2.5.0-rc` stops at the runner's 900 s compute limit in all three replays (the original too); filament is what was extruded until the cut, and there is no motion time.
 
 | file | arcs (with E) | fix 0.3.1 | orig E mm / time s | 0.3.1 E / time | 0.3.0 E / time | errors o/31/30 | scars o/31/30 | TC o/31 |
 |---|---|---|---|---|---|---|---|---|
