@@ -46,5 +46,5 @@ alandebortolo replayed all three files on his runner (u1-dryrun 6e337b7, u1-klip
 
 He reports moves, the 20 tool changes and motion time (702, 703, 771 s) matching our summaries line for line. These are his numbers, quoted from his post.
 
-His note on the verdict: Dry Run calls the 0.3.0 file clean because it only checks refused commands and surface scars, not extrusion volume. The T0 filament total is the only place the bug shows, so compare that column, not the verdict. Neither run printed anything, and timelapse, defect detection, auto unload and purifier commands were not exercised.
+His note on the verdict: Dry Run calls the 0.3.0 file clean because it only checks refused commands and surface scars, not extrusion volume. T0 filament total is the column that shows the over-extrusion directly (motion time also moves, 703 s to 771 s), so compare that, not the verdict. Neither run printed anything, and timelapse, defect detection, auto unload and purifier commands were not exercised.
 
