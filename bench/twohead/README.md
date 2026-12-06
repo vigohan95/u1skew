@@ -33,3 +33,18 @@ Run on u1-dryrun e84f74d, u1-klipper 7ac453b, `run.py FILE --out DIR`. The summa
 | 0.3.0 | clean | 21,648 | 771 s | 8,281 / 744 mm |
 
 These are our numbers until someone else replays the files. No print has been made from any of them.
+
+## Second replay (alandebortolo)
+
+alandebortolo replayed all three files on his runner (u1-dryrun 6e337b7, u1-klipper 7ac453b) after checking the sha256 values above, and posted the result on the forum: https://forum.snapmaker.com/t/44673/9
+
+| file | extruder / extruder1 (his run) |
+|---|---|
+| original | 963 / 744 mm |
+| 0.3.1 | 963 / 744 mm |
+| 0.3.0 | 8,281 / 744 mm |
+
+He reports moves, the 20 tool changes and motion time (702, 703, 771 s) matching our summaries line for line. These are his numbers, quoted from his post.
+
+His note on the verdict: Dry Run calls the 0.3.0 file clean because it only checks refused commands and surface scars, not extrusion volume. The T0 filament total is the only place the bug shows, so compare that column, not the verdict. Neither run printed anything, and timelapse, defect detection, auto unload and purifier commands were not exercised.
+
