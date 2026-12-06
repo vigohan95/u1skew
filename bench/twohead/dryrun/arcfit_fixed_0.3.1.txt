@@ -1,0 +1,7 @@
+arcfit_fixed.gcode: 21648 moves, 20 tool changes
+motion time 703 s (no heating), about 69 s of it firmware tool-change motion
+  extruder: 963 mm of filament
+  extruder1: 744 mm of filament
+not exercised (no such hardware here): TIMELAPSE_TAKE_FRAME, DEFECT_DETECTION_DETECT, SM_PRINT_END_AUTO_UNLOAD_FILAMENT, SET_PURIFIER_MODE, TIMELAPSE_STOP
+start block: line 133 (G0 X84.995 Y1 Z2 F18000) leaves 1.00 mm to the Y limit: a head with a Y offset below -1.00 mm is refused there if it starts the print (head offsets: Moonraker extruder_offset)
+clean: firmware accepted every command, no travel across a finished surface

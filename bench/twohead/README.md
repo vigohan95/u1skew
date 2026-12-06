@@ -1,0 +1,35 @@
+# Two-head arc-fitting file, original and both outputs
+
+The file behind the "arc fitting on" rows of the firmware table in `bench/RESULTS.md`, put here so anyone with [U1 Dry Run](https://github.com/DesignMaster-Solutions/u1-dryrun) can replay it.
+
+Sliced with Snapmaker Orca 2.4.1 (command line), stock `Snapmaker U1 (0.4 nozzle)`, `0.20mm Standard`, arc fitting on, Generic PLA ×2: a 30 mm cylinder on T0, a 20 mm cube on T1, 4 mm tall, prime tower on. 610 G2/G3 arcs, 20 tool changes.
+
+| file | what | sha256 |
+|---|---|---|
+| `arcfit.gcode` | original | `0ab97fab0b61ac2ba130eab33baf53410f4ec21363e2ac5fc92713124ee6face` |
+| `arcfit_fixed_0.3.1.gcode` | `u1skew fix --xy 0.005`, 0.3.1 and current master | `7866908362352c5195f90382a5b32fc78f5ae33bd7a895688aabc3b9edb43ff7` |
+| `arcfit_fixed_0.3.0_DO_NOT_PRINT.gcode` | same command on 0.3.0 (4d34db3), M83/G90 bug | `c70511142fdf5b8e3851d4fbb82c31e533ec20cd05a0a00574e16b5502b75f28` |
+
+The 0.3.0 output is here for replay only. It over-extrudes on T0; do not send it to a printer.
+
+Rebuild the two outputs:
+
+```
+python -m u1skew fix --xy 0.005 bench/twohead/arcfit.gcode -o out_031.gcode   # on master
+git checkout 4d34db3
+python -m u1skew fix --xy 0.005 bench/twohead/arcfit.gcode -o out_030.gcode
+```
+
+Both match the hashes above byte for byte.
+
+## Our Dry Run results
+
+Run on u1-dryrun e84f74d, u1-klipper 7ac453b, `run.py FILE --out DIR`. The summaries are in `dryrun/` as the runner wrote them (the 0.3.0 one still carries its old file name, `arcfit_fixed030.gcode`).
+
+| file | verdict | moves | motion time | extruder / extruder1 |
+|---|---|---|---|---|
+| original | clean | 22,983 | 702 s | 963 / 744 mm |
+| 0.3.1 | clean | 21,648 | 703 s | 963 / 744 mm |
+| 0.3.0 | clean | 21,648 | 771 s | 8,281 / 744 mm |
+
+These are our numbers until someone else replays the files. No print has been made from any of them.

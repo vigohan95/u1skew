@@ -79,6 +79,8 @@ The two real U1 files above, original and after `u1skew fix --xy 0.005` (0.3.1),
 | arc fitting on, fixed | clean, exit 0 | 21,648 | 20 | 702.7 s | 963 / 744 mm |
 | arc fitting on, fixed by 0.3.0 | clean, exit 0 | 21,648 | 20 | 771 s | 8,281 / 744 mm |
 
+The arc-fitting-on original and both outputs (0.3.1 and the buggy 0.3.0) are in `bench/twohead/` with hashes.
+
 Reproduce: build U1 Dry Run as its README says, run `run.py FILE.gcode --out DIR` for each file, then `python bench/trace_diff.py ORIG/trace.txt FIXED/trace.txt 0.005` (arc fitting off) or `bench/trace_path.py` (arc fitting on).
 
 Move targets recorded by the batch replay (its move trace), records where E grows only:
