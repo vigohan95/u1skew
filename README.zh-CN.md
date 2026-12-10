@@ -45,7 +45,7 @@ pip install git+https://github.com/vigohan95/u1skew
 
 ## 第一步：测量
 
-打印一个歪斜测试方块（Califlower，或 Klipper 文档里的测试方块），用卡尺量：
+打印一个歪斜测试方块（Califlower、Klipper 文档里的测试方块，或仓库里的 `trial/skew_square_100.stl`：A 角做了记号，打印约 11 分钟，步骤见 `trial/README.md`），用卡尺量：
 
 - `AC`：左前角到右后角的对角线
 - `BD`：左后角到右前角的对角线

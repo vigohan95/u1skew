@@ -1,0 +1,310 @@
+solid skew_square
+facet normal 0 0 0
+ outer loop
+  vertex 0 0 0
+  vertex 100 0 0
+  vertex 100 0 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 0 0 0
+  vertex 100 0 2
+  vertex 0 0 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 94 6 0
+  vertex 6 6 0
+  vertex 6 6 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 94 6 0
+  vertex 6 6 2
+  vertex 94 6 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 0 0 2
+  vertex 100 0 2
+  vertex 94 6 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 0 0 2
+  vertex 94 6 2
+  vertex 6 6 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 6 6 0
+  vertex 94 6 0
+  vertex 100 0 0
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 6 6 0
+  vertex 100 0 0
+  vertex 0 0 0
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 100 0 0
+  vertex 100 100 0
+  vertex 100 100 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 100 0 0
+  vertex 100 100 2
+  vertex 100 0 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 94 94 0
+  vertex 94 6 0
+  vertex 94 6 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 94 94 0
+  vertex 94 6 2
+  vertex 94 94 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 100 0 2
+  vertex 100 100 2
+  vertex 94 94 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 100 0 2
+  vertex 94 94 2
+  vertex 94 6 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 94 6 0
+  vertex 94 94 0
+  vertex 100 100 0
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 94 6 0
+  vertex 100 100 0
+  vertex 100 0 0
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 100 100 0
+  vertex 0 100 0
+  vertex 0 100 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 100 100 0
+  vertex 0 100 2
+  vertex 100 100 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 6 94 0
+  vertex 94 94 0
+  vertex 94 94 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 6 94 0
+  vertex 94 94 2
+  vertex 6 94 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 100 100 2
+  vertex 0 100 2
+  vertex 6 94 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 100 100 2
+  vertex 6 94 2
+  vertex 94 94 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 94 94 0
+  vertex 6 94 0
+  vertex 0 100 0
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 94 94 0
+  vertex 0 100 0
+  vertex 100 100 0
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 0 100 0
+  vertex 0 0 0
+  vertex 0 0 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 0 100 0
+  vertex 0 0 2
+  vertex 0 100 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 6 6 0
+  vertex 6 94 0
+  vertex 6 94 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 6 6 0
+  vertex 6 94 2
+  vertex 6 6 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 0 100 2
+  vertex 0 0 2
+  vertex 6 6 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 0 100 2
+  vertex 6 6 2
+  vertex 6 94 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 6 94 0
+  vertex 6 6 0
+  vertex 0 0 0
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 6 94 0
+  vertex 0 0 0
+  vertex 0 100 0
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 5.5 5.5 0
+  vertex 14 5.5 0
+  vertex 14 5.5 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 5.5 5.5 0
+  vertex 14 5.5 2
+  vertex 5.5 5.5 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 14 5.5 0
+  vertex 14 14 0
+  vertex 14 14 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 14 5.5 0
+  vertex 14 14 2
+  vertex 14 5.5 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 14 14 0
+  vertex 5.5 14 0
+  vertex 5.5 14 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 14 14 0
+  vertex 5.5 14 2
+  vertex 14 14 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 5.5 14 0
+  vertex 5.5 5.5 0
+  vertex 5.5 5.5 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 5.5 14 0
+  vertex 5.5 5.5 2
+  vertex 5.5 14 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 5.5 5.5 2
+  vertex 14 5.5 2
+  vertex 14 14 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 5.5 5.5 2
+  vertex 14 14 2
+  vertex 5.5 14 2
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 5.5 5.5 0
+  vertex 14 14 0
+  vertex 14 5.5 0
+ endloop
+endfacet
+facet normal 0 0 0
+ outer loop
+  vertex 5.5 5.5 0
+  vertex 5.5 14 0
+  vertex 14 14 0
+ endloop
+endfacet
+endsolid skew_square

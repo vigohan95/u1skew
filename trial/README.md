@@ -1,0 +1,18 @@
+# Is my U1 out of square? (about 15 minutes)
+
+You don't need to install anything for this part.
+
+1. Slice `skew_square_100.stl` with your normal PLA profile and print it as it comes in, without rotating it. With the stock U1 0.4 printer and 0.20mm Standard, Snapmaker Orca 2.4.1 estimates 11 minutes. It is a 100 mm frame, 2 mm tall.
+2. One inside corner is filled in. That is corner A, front-left on the bed. Going round: B front-right, C back-right, D back-left.
+3. With calipers, on the outside corners, measure:
+   - `AC`, the diagonal from A to C
+   - `BD`, the diagonal from B to D
+   - `AD`, the left edge
+
+If AC and BD agree to about 0.05 mm, your printer is square enough and you can stop here.
+
+If not, post the three numbers on the forum thread or in a GitHub issue and I'll reply with the factor. Or work it out yourself: `u1skew calc --ac <AC> --bd <BD> --ad <AD>`, then the main README covers the rest.
+
+A second square printed with the factor, measured the same way, is the before/after I'm still missing. No one has run u1skew on a real U1 yet.
+
+The STL comes from `python bench/square_stl.py skew_square_100.stl --mark 8`. The filled corner sits inside the frame, so the outer edges you measure are the same as on the plain square in `bench/`.

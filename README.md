@@ -45,7 +45,7 @@ pip install git+https://github.com/vigohan95/u1skew
 
 ## 1. Measure
 
-Print a skew test square (Califlower, or the square from the Klipper skew docs), then measure with calipers:
+Print a skew test square (Califlower, the square from the Klipper skew docs, or `trial/skew_square_100.stl`, which has corner A marked and takes about 11 minutes; see `trial/README.md`), then measure with calipers:
 
 - `AC` – diagonal, front-left to back-right corner
 - `BD` – diagonal, back-left to front-right corner
