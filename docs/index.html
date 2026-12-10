@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>u1skew calc</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  label { display: inline-block; width: 4rem; }
+  input { width: 7rem; font: inherit; padding: .2rem .4rem; margin: .2rem 0; }
+  fieldset { border: 1px solid #ccc; margin: 1rem 0; }
+  pre { background: #f4f4f4; padding: .6rem .8rem; overflow-x: auto; }
+  .err { color: #b00; }
+  .ok { color: #070; }
+  small { color: #666; }
+</style>
+</head>
+<body>
+<h1>u1skew calc</h1>
+<p>Print the <a href="https://github.com/vigohan95/u1skew/tree/master/trial">100 mm test square</a>, measure it with calipers, and type the three numbers. Corner A is the filled one (front-left), then B front-right, C back-right, D back-left. Same formula as Klipper's <code>CALC_MEASURED_SKEW</code> and <code>u1skew calc</code>. Nothing leaves this page.</p>
+
+<fieldset>
+<legend>Measured diagonals (mm)</legend>
+<label for="ac">AC</label><input id="ac" inputmode="decimal" placeholder="140.4"><br>
+<label for="bd">BD</label><input id="bd" inputmode="decimal" placeholder="142.5"><br>
+<label for="ad">AD</label><input id="ad" inputmode="decimal" placeholder="99.8">
+</fieldset>
+
+<fieldset>
+<legend>Or an angle you already have (deg off 90)</legend>
+<label for="angle">angle</label><input id="angle" inputmode="decimal" placeholder="0.2">
+</fieldset>
+
+<div id="out"></div>
+
+<p><small>Source: <a href="https://github.com/vigohan95/u1skew">github.com/vigohan95/u1skew</a> (MIT). If your numbers look odd, post them in the forum thread and I'll take a look.</small></p>
+
+<script>
+function skewFactor(ac, bd, ad) {
+  if (Math.min(ac, bd, ad) <= 0) throw new Error("measurements must be positive");
+  const side = Math.sqrt(2*ac*ac + 2*bd*bd - 4*ad*ad) / 2;
+  const cosArg = (ac*ac - side*side - ad*ad) / (2*side*ad);
+  if (!(cosArg >= -1 && cosArg <= 1)) throw new Error("measurements are inconsistent (not a parallelogram); re-measure");
+  return Math.tan(Math.PI/2 - Math.acos(cosArg));
+}
+const deg = r => r * 180 / Math.PI;
+const num = id => { const v = document.getElementById(id).value.trim().replace(",", "."); return v === "" ? NaN : Number(v); };
+
+function render() {
+  const out = document.getElementById("out");
+  const ac = num("ac"), bd = num("bd"), ad = num("ad"), angle = num("angle");
+  let f, note = "";
+  try {
+    if (![ac, bd, ad].some(isNaN)) {
+      f = skewFactor(ac, bd, ad);
+      const d = Math.abs(ac - bd);
+      note = d < 0.05
+        ? `<p class="ok">AC and BD differ by ${d.toFixed(3)} mm. That's square enough, you can skip the fix.</p>`
+        : `<p>AC and BD differ by ${d.toFixed(3)} mm.</p>`;
+    } else if (!isNaN(angle)) {
+      f = Math.tan(angle * Math.PI / 180);
+    } else {
+      out.innerHTML = "";
+      return;
+    }
+  } catch (e) {
+    out.innerHTML = `<p class="err">${e.message}</p>`;
+    return;
+  }
+  const fs = f.toFixed(8);
+  out.innerHTML = note +
+    `<pre>factor ${fs}  (axis angle ${(90 + deg(Math.atan(f))).toFixed(4)} deg)\nuse:    --xy ${fs}</pre>` +
+    `<p>Snapmaker Orca, Process → Others → Post-processing Scripts:</p>` +
+    `<pre>python -m u1skew fix --xy ${fs}</pre>`;
+}
+for (const id of ["ac", "bd", "ad", "angle"]) document.getElementById(id).addEventListener("input", render);
+</script>
+</body>
+</html>
