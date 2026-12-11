@@ -349,3 +349,30 @@ def test_calc_reports_bad_readings_without_traceback(capsys):
     from u1skew.cli import main
     assert main(["calc", "--ac", "100", "--bd", "100", "--ad", "300"]) == 2
     assert "not a parallelogram" in capsys.readouterr().err
+
+
+def test_skew_factor_rejects_collinear_readings():
+    # AC = AB + AD: the "square" is a straight line
+    with pytest.raises(ValueError, match="not a parallelogram"):
+        skew_factor(150, 50, 100)
+
+
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
+def test_skew_factor_rejects_non_finite(bad):
+    with pytest.raises(ValueError, match="positive numbers"):
+        skew_factor(bad, 141.4, 100)
+
+
+@pytest.mark.parametrize("deg", ["nan", "inf", "-inf", "90", "-90", "135"])
+def test_calc_rejects_bad_angle(deg, capsys):
+    from u1skew.cli import main
+    assert main(["calc", f"--angle={deg}"]) == 2
+    out = capsys.readouterr()
+    assert "angle must be between" in out.err
+    assert out.out == ""
+
+
+def test_calc_angle_still_works(capsys):
+    from u1skew.cli import main
+    assert main(["calc", "--angle", "0.2"]) == 0
+    assert "factor 0.00349067" in capsys.readouterr().out

@@ -64,14 +64,14 @@ def _fix(ns) -> int:
 
 
 def _calc(ns) -> int:
-    if ns.angle is not None:
-        f = factor_from_angle(ns.angle)
-    else:
-        try:
+    try:
+        if ns.angle is not None:
+            f = factor_from_angle(ns.angle)
+        else:
             f = skew_factor(ns.ac, ns.bd, ns.ad)
-        except ValueError as e:
-            print(f"u1skew: {e}", file=sys.stderr)
-            return 2
+    except ValueError as e:
+        print(f"u1skew: {e}", file=sys.stderr)
+        return 2
     print(f"factor {f:.8f}  (axis angle {90 + angle_from_factor(f):.4f} deg)")
     print(f"use:    --xy {f:.8f}")
     return 0

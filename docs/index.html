@@ -37,10 +37,12 @@
 
 <script>
 function skewFactor(ac, bd, ad) {
-  if (Math.min(ac, bd, ad) <= 0) throw new Error("measurements must be positive");
-  const side = Math.sqrt(2*ac*ac + 2*bd*bd - 4*ad*ad) / 2;
+  if (![ac, bd, ad].every(Number.isFinite) || Math.min(ac, bd, ad) <= 0) throw new Error("measurements must be positive numbers");
+  const sq = 2*ac*ac + 2*bd*bd - 4*ad*ad;
+  if (sq <= 0) throw new Error("measurements are inconsistent (not a parallelogram); re-measure");
+  const side = Math.sqrt(sq) / 2;
   const cosArg = (ac*ac - side*side - ad*ad) / (2*side*ad);
-  if (!(cosArg >= -1 && cosArg <= 1)) throw new Error("measurements are inconsistent (not a parallelogram); re-measure");
+  if (!(cosArg > -1 && cosArg < 1)) throw new Error("measurements are inconsistent (not a parallelogram); re-measure");
   return Math.tan(Math.PI/2 - Math.acos(cosArg));
 }
 const deg = r => r * 180 / Math.PI;
@@ -58,6 +60,7 @@ function render() {
         ? `<p class="ok">AC and BD differ by ${d.toFixed(3)} mm. That's square enough, you can skip the fix.</p>`
         : `<p>AC and BD differ by ${d.toFixed(3)} mm.</p>`;
     } else if (!isNaN(angle)) {
+      if (!Number.isFinite(angle) || Math.abs(angle) >= 90) throw new Error("angle must be between -90 and 90 degrees");
       f = Math.tan(angle * Math.PI / 180);
     } else {
       out.innerHTML = "";

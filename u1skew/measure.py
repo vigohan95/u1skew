@@ -16,20 +16,22 @@ import math
 
 
 def skew_factor(ac: float, bd: float, ad: float) -> float:
-    if min(ac, bd, ad) <= 0:
-        raise ValueError("measurements must be positive")
+    if not all(math.isfinite(v) for v in (ac, bd, ad)) or min(ac, bd, ad) <= 0:
+        raise ValueError("measurements must be positive numbers")
     sq = 2 * ac * ac + 2 * bd * bd - 4 * ad * ad
     if sq <= 0:
         raise ValueError("measurements are inconsistent (not a parallelogram); re-measure")
     side = math.sqrt(sq) / 2.0
     cos_arg = (ac * ac - side * side - ad * ad) / (2 * side * ad)
-    if not -1.0 <= cos_arg <= 1.0:
+    if not -1.0 < cos_arg < 1.0:
         raise ValueError("measurements are inconsistent (not a parallelogram); re-measure")
     return math.tan(math.pi / 2 - math.acos(cos_arg))
 
 
 def factor_from_angle(deg: float) -> float:
     """Factor for an axis pair that measures ``90 + deg`` degrees."""
+    if not math.isfinite(deg) or abs(deg) >= 90:
+        raise ValueError("angle must be between -90 and 90 degrees")
     return math.tan(math.radians(deg))
 
 
