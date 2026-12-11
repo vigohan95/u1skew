@@ -46,5 +46,18 @@ alandebortolo replayed all three files on his runner (u1-dryrun 6e337b7, u1-klip
 
 He reports moves, the 20 tool changes and motion time (702, 703, 771 s) matching our summaries line for line. These are his numbers, quoted from his post.
 
-His note on the verdict: Dry Run calls the 0.3.0 file clean because it only checks refused commands and surface scars, not extrusion volume. T0 filament total is the column that shows the over-extrusion directly (motion time also moves, 703 s to 771 s), so compare that, not the verdict. Neither run printed anything, and timelapse, defect detection, auto unload and purifier commands were not exercised.
+His note on the verdict: Dry Run calls the 0.3.0 file clean because it only checks refused commands and surface scars, not extrusion volume. Neither run printed anything, and timelapse, defect detection, auto unload and purifier commands were not exercised.
+
+## Checking filament with `--against`
+
+Since U1 Dry Run v1.2.0 you no longer compare the T0 totals by eye. Run the original first, then the processed file with `--against <original-out>/report.json`: a head whose filament moved by more than 2% is listed as `FILAMENT` and the run exits 1.
+
+Our run on v1.2.0 (10c9454), same three files, output in `dryrun/against-v1.2.0.txt`:
+
+| file | `--against` original | exit |
+|---|---|---|
+| 0.3.1 | clean, 963 / 744 mm | 0 |
+| 0.3.0 | `FILAMENT extruder: 8281 mm here, 963 mm in arcfit.gcode (8.6x)` | 1 |
+
+If you run any post-processor on U1 files, u1skew or not, this is the check to add after it.
 
