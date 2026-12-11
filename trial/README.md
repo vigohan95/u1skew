@@ -9,9 +9,7 @@ You don't need to install anything for this part.
    - `BD`, the diagonal from B to D
    - `AD`, the left edge
 
-If AC and BD agree to about 0.05 mm, your printer is square enough and you can stop here.
-
-If not, post the three numbers on the forum thread or in a GitHub issue and I'll reply with the factor. Or work it out yourself: `u1skew calc --ac <AC> --bd <BD> --ad <AD>`, then the main README covers the rest.
+Post the three numbers on the forum thread or in a GitHub issue even if AC and BD agree to about 0.05 mm. A square U1 is a data point I don't have yet. If they're further apart than that, I'll reply with the factor. Or work it out yourself: `u1skew calc --ac <AC> --bd <BD> --ad <AD>`, then the main README covers the rest.
 
 A second square printed with the factor, measured the same way, is the before/after I'm still missing. No one has run u1skew on a real U1 yet.
 
