@@ -18,7 +18,10 @@ import math
 def skew_factor(ac: float, bd: float, ad: float) -> float:
     if min(ac, bd, ad) <= 0:
         raise ValueError("measurements must be positive")
-    side = math.sqrt(2 * ac * ac + 2 * bd * bd - 4 * ad * ad) / 2.0
+    sq = 2 * ac * ac + 2 * bd * bd - 4 * ad * ad
+    if sq <= 0:
+        raise ValueError("measurements are inconsistent (not a parallelogram); re-measure")
+    side = math.sqrt(sq) / 2.0
     cos_arg = (ac * ac - side * side - ad * ad) / (2 * side * ad)
     if not -1.0 <= cos_arg <= 1.0:
         raise ValueError("measurements are inconsistent (not a parallelogram); re-measure")

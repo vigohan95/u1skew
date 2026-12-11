@@ -337,3 +337,15 @@ def test_absolute_e_arc_after_tool_change_is_refused():
     src = "M82\nG90\nG92 E0\nG1 X100 Y100 Z0.3 E5\nT1\nG1 X100 Y100\nG3 X120 Y100 I10 J0 E8\n"
     with pytest.raises(SkewError):
         correct_text(src, Skew(xy=0.005))
+
+
+@pytest.mark.parametrize("ac,bd,ad", [(100, 100, 300), (100, 300, 300)])
+def test_skew_factor_rejects_impossible_readings(ac, bd, ad):
+    with pytest.raises(ValueError, match="not a parallelogram"):
+        skew_factor(ac, bd, ad)
+
+
+def test_calc_reports_bad_readings_without_traceback(capsys):
+    from u1skew.cli import main
+    assert main(["calc", "--ac", "100", "--bd", "100", "--ad", "300"]) == 2
+    assert "not a parallelogram" in capsys.readouterr().err
