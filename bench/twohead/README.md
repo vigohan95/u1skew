@@ -64,12 +64,12 @@ If you run any post-processor on U1 files, u1skew or not, this is the check to a
 
 ## A third reading, from a different tool (alandebortolo's Purge Ledger)
 
-alandebortolo ran his [U1 Purge Ledger](https://github.com/DesignMaster-Solutions/u1-purge-ledger) on these three files at 375ddd7. The ledger does not replay firmware. It adds up the E words in the file and splits them between prime tower and part, so it shares no code with Dry Run.
+alandebortolo ran his [U1 Purge Ledger](https://github.com/DesignMaster-Solutions/u1-purge-ledger) on these three files at 375ddd7. The ledger does not replay firmware. It reads extrusion straight from the G-code and splits it between prime tower and part.
 
-With his fix in d51c5b6 (https://forum.snapmaker.com/t/44126/13) the part is 2689.3 mm3 in the original, 20292.1 in 0.3.0 and 2689.3 in 0.3.1, tower 1483.8 in all three. We ran d51c5b6 on the same files and got the same numbers (`ledger/d51c5b6.txt`). Original and 0.3.1 match, which is what Dry Run's 963 / 744 on both files says too.
+With his fix in d51c5b6 (https://forum.snapmaker.com/t/44126/13) the part is 2689.3 mm3 in the original, 20292.1 in 0.3.0 and 2689.3 in 0.3.1, tower 1483.8 in all three. We ran d51c5b6 on the same files and got the same numbers (`ledger/d51c5b6.txt`). Original and 0.3.1 have identical part and tower volumes. Dry Run also reports the same filament use for both files on both heads (963 / 744 mm).
 
 The extra filament in the 0.3.0 file: 20292.1 − 2689.3 = 17602.8 mm3, which is 7,318.4 mm of 1.75 mm filament. Dry Run, in whole millimetres, has 8,281 − 963 = 7,318.
 
-His first run (c2f53dc, https://forum.snapmaker.com/t/44126/11) had the original at 2339.4 mm3. That version counted G0/G1 only and missed the 349.9 mm3 the original still extrudes on 571 G2/G3 arcs; we pointed it out in 44126/12 and he fixed it the same day. The c2f53dc numbers are kept in `ledger/c2f53dc.txt`. The 8.67x ratio people may have seen came from that run and is not Dry Run's 8.6x: Dry Run's is T0 alone, tower included.
+His first run (c2f53dc, https://forum.snapmaker.com/t/44126/11) had the original at 2339.4 mm3. That version counted G0/G1 only and missed the 349.9 mm3 the original still extrudes on 571 G2/G3 arcs; we pointed it out in 44126/12 and he fixed it the same day. The c2f53dc numbers are kept in `ledger/c2f53dc.txt`. The part-volume ratio from that run was 8.67x (20292.1 / 2339.4). With arcs counted it is 7.55x (20292.1 / 2689.3). Dry Run's 8.6x is T0 alone, tower included.
 
 Still no print behind any of this.
