@@ -68,8 +68,8 @@ alandebortolo also ran his [U1 Purge Ledger](https://github.com/DesignMaster-Sol
 
 His part volumes are 2339.4 mm3 for the original, 20292.1 for 0.3.0 and 2689.3 for 0.3.1, with the tower at 1483.8 in all three. We ran the same commit on the same files and got the same numbers (`ledger/c2f53dc.txt`).
 
-Read as a ratio that is 8.67x against Dry Run's 8.6x, but the two are not the same fraction. Dry Run's is T0 alone, tower included. The ledger's is the part on both heads, and its original is low: the ledger reads G0/G1 only, and the original still has 349.9 mm3 of extrusion on G2/G3 arcs. Add those and the original part is 2689.3 mm3, the same as 0.3.1, which is what Dry Run's 963 / 744 on both files says too.
+Read as a ratio that is 8.67x against Dry Run's 8.6x, but the two are not the same fraction. Dry Run's is T0 alone, tower included. The ledger's is the part on both heads, and its original is low: c2f53dc reads G0/G1 only, and the original still has 349.9 mm3 of extrusion on G2/G3 arcs. Add those and the original part is 2689.3 mm3, the same as 0.3.1, which is what Dry Run's 963 / 744 on both files says too.
 
-The number that does line up is the extra filament in the 0.3.0 file: 20292.1 − 2689.3 = 17602.8 mm3, which is 7,318 mm of 1.75 mm filament. Dry Run has 8,281 − 963 = 7,318 mm.
+The number that does line up is the extra filament in the 0.3.0 file: 20292.1 − 2689.3 = 17602.8 mm3, which is 7,318.4 mm of 1.75 mm filament. Dry Run, in whole millimetres, has 8,281 − 963 = 7,318.
 
 Still no print behind any of this.

@@ -3,7 +3,7 @@ arcfit.gcode 20 1483.8 2339.4 38.8
 arcfit_fixed_0.3.0_DO_NOT_PRINT.gcode 20 1483.8 20292.1 6.8
 arcfit_fixed_0.3.1.gcode 20 1483.8 2689.3 35.6
 
-positive E summed per command word (mm of 1.75 mm filament, tower included):
+positive E summed per command word (mm of 1.75 mm filament, tower included, retractions not subtracted):
 arcfit.gcode                           G0/G1 2021.0   G2/G3 145.5 (571 arcs with E, 349.9 mm3)
 arcfit_fixed_0.3.0_DO_NOT_PRINT.gcode  G0/G1 9484.8   G2/G3 0
 arcfit_fixed_0.3.1.gcode               G0/G1 2166.5   G2/G3 0
