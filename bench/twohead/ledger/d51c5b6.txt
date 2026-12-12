@@ -1,0 +1,4 @@
+u1-purge-ledger d51c5b6, purge_ledger.py FILE --json, fields tool_changes / tower_mm3 / object_mm3 / tower_share_pct
+arcfit.gcode 20 1483.8 2689.3 35.6
+arcfit_fixed_0.3.0_DO_NOT_PRINT.gcode 20 1483.8 20292.1 6.8
+arcfit_fixed_0.3.1.gcode 20 1483.8 2689.3 35.6
