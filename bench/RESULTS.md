@@ -65,6 +65,22 @@ Share of trials at or under 0.020°: 86 % / 89.5 % / 89.5 %. Run from the repo r
 
 Chart: `python -m bench.closed_loop_chart <file.gcode> bench/closed_loop.png` (same seed, same numbers as the tables).
 
+### The same loop on the trial square
+
+`trial/skew_square_100.stl` is the one people are asked to print, so it gets its own run. Slice: `bench/skew_square_100_u1.gcode`, Snapmaker Orca 2.4.1 command line, stock U1 0.4, 0.20mm Standard, Generic PLA, arc fitting off, 10m56s; 119 outer-wall points. Unlike the slice above it keeps the profile's `elefant_foot_compensation = 0.15`.
+
+`python -m bench.closed_loop bench/skew_square_100_u1.gcode`:
+
+| printer skew | before: AC−BD | before: corner A − 90° | calc factor | after: AC−BD | after: corner A − 90° | sign flipped: AC−BD |
+|---|---|---|---|---|---|---|
+| 0.002 (0.115°) | +0.28 mm | −0.114° | 0.001988 | +0.00 mm | +0.000° | +0.56 mm |
+| 0.005 (0.286°) | +0.70 mm | −0.285° | 0.004971 | +0.01 mm | −0.004° | +1.40 mm |
+| 0.01 (0.573°) | +1.40 mm | −0.570° | 0.009941 | +0.01 mm | −0.004° | +2.81 mm |
+
+This slice has no seam offset: with k = 0 the unrounded diagonals agree to 0.0001 mm, and on unrounded readings `calc` returns k exactly at all three skews. The 0.59 % undershoot left in the table is the 0.01 mm rounding of the readings. The +0.01 mm after the fix is an unrounded 0.0055 / 0.0082 mm, which rounds up; the X drift left over the 100 mm edge is 0.0012 / 0.0029 / 0.0059 mm.
+
+With ±0.02 mm caliper error (200 trials, `--seed 1`) the 95th percentile residual is 0.013° / 0.011° / 0.012°, 0.03 mm on the diagonals. Tighter than the plain square because there is no seam offset to add on top.
+
 This is still a model of a printer, not a printer.
 
 ## Through the U1 firmware (`bench/trace_diff.py`, `bench/trace_path.py`)
