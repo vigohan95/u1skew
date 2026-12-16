@@ -77,9 +77,9 @@ Chart: `python -m bench.closed_loop_chart <file.gcode> bench/closed_loop.png` (s
 | 0.005 (0.286°) | +0.70 mm | −0.285° | 0.004971 | +0.01 mm | −0.004° | +1.40 mm |
 | 0.01 (0.573°) | +1.40 mm | −0.570° | 0.009941 | +0.01 mm | −0.004° | +2.81 mm |
 
-This slice has no seam offset: with k = 0 the unrounded diagonals agree to 0.0001 mm, and on unrounded readings `calc` returns k exactly at all three skews. The 0.59 % undershoot left in the table is the 0.01 mm rounding of the readings. The +0.01 mm after the fix is an unrounded 0.0055 / 0.0082 mm, which rounds up; the X drift left over the 100 mm edge is 0.0012 / 0.0029 / 0.0059 mm.
+The slice still has a seam (the outer wall stops 0.06 mm short of where it started), but with k = 0 the corners this replay picks give equal diagonals to 0.0001 mm, and on unrounded readings `calc` returns k at all three skews. The 0.59 % undershoot in the table comes from rounding the readings to 0.01 mm. After the fix the unrounded diagonals differ by 0.0055 / 0.0082 mm; AC and BD are each rounded before subtracting, which is where the +0.01 mm comes from. X drift left over the 100 mm edge, estimated from (k − f) × 100 mm: 0.0012 / 0.0029 / 0.0059 mm.
 
-With ±0.02 mm caliper error (200 trials, `--seed 1`) the 95th percentile residual is 0.013° / 0.011° / 0.012°, 0.03 mm on the diagonals. Tighter than the plain square because there is no seam offset to add on top.
+With ±0.02 mm caliper error (200 trials, `--seed 1`) the 95th percentile residual is 0.013° / 0.011° / 0.012°, 0.03 mm on the diagonals. The two slices use different first-layer compensation, so this table and the plain-square one are not a controlled comparison.
 
 This is still a model of a printer, not a printer.
 

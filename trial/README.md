@@ -13,6 +13,6 @@ Post the three numbers on the forum thread or in a GitHub issue even if AC and B
 
 A second square printed with the factor, measured the same way, is the before/after I'm still missing. No one has run u1skew on a real U1 yet.
 
-Before anyone printed it, this square went through the simulated out-of-square printer in `bench/closed_loop.py`: at 0.286° of skew the diagonals read 0.70 mm apart, one round of `calc` and `fix` brings that to 0.01 mm. Numbers in `bench/RESULTS.md`.
+In the simulation (`bench/closed_loop.py`, no printer), the diagonals of this square differed by 0.70 mm at 0.286° of skew. After one round of `calc` and `fix` they differed by 0.01 mm. Numbers in `bench/RESULTS.md`.
 
 The STL comes from `python bench/square_stl.py skew_square_100.stl --mark 8`. The filled corner sits inside the frame, so the outer edges you measure are the same as on the plain square in `bench/`.
