@@ -6,3 +6,4 @@ build/
 *.egg-info/
 dist/
 !bench/twohead/*.gcode
+!bench/skew_square_100_u1.gcode
