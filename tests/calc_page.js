@@ -1,0 +1,14 @@
+const fs=require("fs");const h=fs.readFileSync(process.argv[2],"utf8");
+const js=h.match(/<script>([\s\S]*)<\/script>/)[1];
+const els={};const mk=id=>els[id]||(els[id]={value:"",hidden:id==="sim",innerHTML:"",l:{},addEventListener(e,f){this.l[e]=f}});
+global.document={getElementById:mk};eval(js);
+const type=(id,v)=>{els[id].value=v;els[id].l.input();};
+const f=()=>{const m=els.out.innerHTML.match(/factor ([-0-9.]+)/);return m?m[1]:(els.out.innerHTML.includes("err")?"ERR":"")};
+const eq=(n,a,b)=>{console.log(a===b?"ok  ":"FAIL",n,a);if(a!==b)process.exitCode=1};
+type("angle","-0.2");eq("angle alone",f(),"-0.00349067");
+els.demo.l.click();eq("demo",f(),"0.00497056");eq("sim shown",els.sim.hidden,false);eq("angle cleared",els.angle.value,"");
+type("angle","-0.2");eq("angle after demo",f(),"-0.00349067");eq("lengths cleared",els.ac.value+els.bd.value+els.ad.value,"");
+els.demo.l.click();type("angle","90");eq("angle 90 after demo",f(),"ERR");
+els.demo.l.click();type("ac","140.4");eq("one real reading after demo",f(),"");eq("others cleared",els.bd.value+els.ad.value,"");eq("sim hidden",els.sim.hidden,true);
+type("bd","142.5");type("ad","99.8");eq("manual",f(),"-0.01484720");eq("ac kept",els.ac.value,"140.4");
+type("angle","0.2");type("ac","141.18");eq("length clears angle",els.angle.value,"");eq("incomplete",f(),"");

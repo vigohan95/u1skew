@@ -376,3 +376,17 @@ def test_calc_angle_still_works(capsys):
     from u1skew.cli import main
     assert main(["calc", "--angle", "0.2"]) == 0
     assert "factor 0.00349067" in capsys.readouterr().out
+
+
+def test_calc_page_input_order():
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not installed")
+    root = Path(__file__).resolve().parent.parent
+    r = subprocess.run([node, str(root / "tests" / "calc_page.js"), str(root / "docs" / "index.html")],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout
