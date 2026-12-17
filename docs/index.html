@@ -13,6 +13,10 @@
   .err { color: #b00; }
   .ok { color: #070; }
   small { color: #666; }
+  button { font: inherit; padding: .2rem .6rem; }
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid #ccc; padding: .2rem .6rem; text-align: right; }
+  td:first-child { text-align: left; }
 </style>
 </head>
 <body>
@@ -31,7 +35,20 @@
 <label for="angle">angle</label><input id="angle" inputmode="decimal" placeholder="0.2">
 </fieldset>
 
+<p><button id="demo" type="button">Fill in a simulated example</button></p>
+
 <div id="out"></div>
+
+<div id="sim" hidden>
+<p>These numbers are not from a real print. I took the sliced trial square, skewed it by 0.286° in software and rounded the diagonals to 0.01 mm.</p>
+<table>
+<tr><th></th><th>AC</th><th>BD</th><th>AC − BD</th></tr>
+<tr><td>before</td><td>141.18</td><td>140.48</td><td>0.70 mm</td></tr>
+<tr><td>after <code>fix --xy 0.00497056</code></td><td>140.83</td><td>140.82</td><td>0.01 mm</td></tr>
+<tr><td>sign wrong</td><td>141.53</td><td>140.13</td><td>1.40 mm</td></tr>
+</table>
+<p><small>The last row is what I got with the sign wrong: the gap doubles. The run is in <a href="https://github.com/vigohan95/u1skew/blob/master/bench/RESULTS.md#the-same-loop-on-the-trial-square">bench/RESULTS.md</a>. I still have no readings from a real U1, so if you print the square, post yours in the <a href="https://forum.snapmaker.com/t/44673">forum thread</a>.</small></p>
+</div>
 
 <p><small>Source: <a href="https://github.com/vigohan95/u1skew">github.com/vigohan95/u1skew</a> (MIT). If your numbers look odd, post them in the forum thread and I'll take a look.</small></p>
 
@@ -76,7 +93,14 @@ function render() {
     `<p>Snapmaker Orca, Process → Others → Post-processing Scripts:</p>` +
     `<pre>python -m u1skew fix --xy ${fs}</pre>`;
 }
-for (const id of ["ac", "bd", "ad", "angle"]) document.getElementById(id).addEventListener("input", render);
+const sim = document.getElementById("sim");
+for (const id of ["ac", "bd", "ad", "angle"]) document.getElementById(id).addEventListener("input", () => { sim.hidden = true; render(); });
+document.getElementById("demo").addEventListener("click", () => {
+  const v = { ac: "141.18", bd: "140.48", ad: "99.58", angle: "" };
+  for (const id in v) document.getElementById(id).value = v[id];
+  render();
+  sim.hidden = false;
+});
 </script>
 </body>
 </html>
