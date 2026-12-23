@@ -390,3 +390,12 @@ def test_calc_page_input_order():
     r = subprocess.run([node, str(root / "tests" / "calc_page.js"), str(root / "docs" / "index.html")],
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stdout
+
+
+def test_factor_matches_klipper_run():
+    # Values printed by Klipper's own calc_skew_factor (53acdfd) in bench/KLIPPER_CHECK.md.
+    for (ac, bd, ad), want in [((141.18, 140.48, 99.58), 0.004970563),
+                               ((141.15, 141.69, 100.00), -0.003818427),
+                               ((143.87, 138.93, 100.00), 0.034947014),
+                               ((147.46, 135.12, 100.00), 0.087504970)]:
+        assert abs(skew_factor(ac, bd, ad) - want) < 1e-9
