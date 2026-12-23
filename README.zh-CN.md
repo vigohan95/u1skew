@@ -65,7 +65,9 @@ u1skew calc --ac 140.4 --bd 142.5 --ad 99.8
 python -m u1skew fix --xy 0.0035
 ```
 
-Windows 上可能要写 `python.exe` 的完整路径。Orca 会把临时 G-code 文件路径加在最后，u1skew 原地改写。切片后日志会显示改了多少条移动、最大偏移多少。
+Windows 上可能要写 `python.exe` 的完整路径。Orca 会把临时 G-code 文件路径加在最后，u1skew 原地改写。导出 G-code 后日志会显示改了多少条移动、最大偏移多少。
+
+**要点「导出 G-code」，别用「上传」或「上传并打印」。** Snapmaker Orca 2.4.3 在 U1 上点这两个上传按钮会跳过后处理脚本，也不提示，打出来的就是没校正的（[论坛报告](https://forum.snapmaker.com/t/45279)，[修复 PR 还没合并](https://github.com/Snapmaker/OrcaSlicer/pull/1373)）。先导出，再打那个文件，校正过的文件开头有一行 `u1skew` 注释。
 
 不用切片软件：`u1skew fix --xy 0.0035 part.gcode -o part.square.gcode`。
 

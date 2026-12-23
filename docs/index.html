@@ -91,7 +91,8 @@ function render() {
   out.innerHTML = note +
     `<pre>factor ${fs}  (axis angle ${(90 + deg(Math.atan(f))).toFixed(4)} deg)\nuse:    --xy ${fs}</pre>` +
     `<p>Snapmaker Orca, Process → Others → Post-processing Scripts:</p>` +
-    `<pre>python -m u1skew fix --xy ${fs}</pre>`;
+    `<pre>python -m u1skew fix --xy ${fs}</pre>` +
+    `<p>Then use Export G-code. Orca 2.4.3 skips scripts on Upload and Upload and Print.</p>`;
 }
 const sim = document.getElementById("sim");
 const el = id => document.getElementById(id);

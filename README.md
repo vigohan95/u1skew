@@ -65,7 +65,9 @@ It prints the factor (same formula as Klipper's `CALC_MEASURED_SKEW`, so a facto
 python -m u1skew fix --xy 0.0035
 ```
 
-On Windows you may need the full path to `python.exe`. Orca appends the path of the temporary G-code file and u1skew edits it in place. Slice, and the log line tells you how many moves were changed and the largest shift applied.
+On Windows you may need the full path to `python.exe`. Orca appends the path of the temporary G-code file and u1skew edits it in place. Export the G-code, and the log line tells you how many moves were changed and the largest shift applied.
+
+**Use Export G-code, not Upload or Upload and Print.** On the U1, Snapmaker Orca 2.4.3 skips post-processing scripts on both upload buttons and says nothing, so the part prints uncorrected ([bug report](https://forum.snapmaker.com/t/45279), [open fix](https://github.com/Snapmaker/OrcaSlicer/pull/1373)). Export the file and print that one. A corrected file has a `u1skew` comment at the top.
 
 Without the slicer: `u1skew fix --xy 0.0035 part.gcode -o part.square.gcode`.
 
