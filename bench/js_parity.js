@@ -90,6 +90,68 @@ fileCases.forEach((c, i) => {
 });
 console.log(`  total: ${realLines} lines compared, differing lines ${realDiff}`);
 
+// Inputs the generator below will not come up with: rounding ties, repeated
+// words, degenerate arcs, unusual line ends, numbers at the edge of the format.
+const ch = String.fromCharCode;
+const pre = "G28\nG90\nM83\nG1 X100 Y100 Z0.2\n";
+const many = (n) => "; pad\n".repeat(n);
+const EDGE = [
+  ["tie at 3 decimals", pre + "G1 X0.0625 Y0\nG1 X0.1875 Y0\nG1 X-0.0625 Y0\nG1 X2.5 Y0.5\n", { xy: 0.5 }],
+  ["tie at 3 decimals, relative", pre + "G91\nG1 X0.0625 Y0\nG1 X0.0625 Y0\nG1 X-0.1875 Y0\n", { xy: 0.25 }],
+  ["factor is a power of two", pre + "G1 X10 Y10\n", { xy: 2 ** -12 }],
+  ["factor with 9 digits", pre + "G1 X10 Y10\n", { xy: 0.001953125, xz: 0.000244140625, yz: 1e-7 }],
+  ["tiny factor", pre + "G1 X10 Y10\n", { xy: 1.5e-9 }],
+  ["repeated F and E", pre + "G1 X10 Y20 F1000 E1 F2000 E2\nG2 X20 Y20 I5 J0 F100 E1 F200\n", { xy: 0.005 }],
+  ["repeated X", pre + "G1 X10 X20 Y5\nG1 Y6 Y7\n", { xy: 0.005 }],
+  ["arc smaller than the tolerance", pre + "G2 X100.002 Y100 I0.001 J0 E0.01\n", { xy: 0.005 }],
+  ["arc exactly twice the tolerance", pre + "G2 I0.01 J0\n", { xy: 0, xz: 0.005 }],
+  ["arc radius 1e17", pre + "G2 X101 Y100 I0.5 J1e17\nG2 X102 Y100 I0.5 J100000000000000000\n", { xy: 0.005 }],
+  ["arc with J only, X only, Y only", pre + "G2 X100 Y90 J-5\nG3 X110 I5\nG3 Y80 I0 J5\n", { xy: 0.005 }],
+  ["R arc back to its start", pre + "G2 X100 Y100 R5\n", { xy: 0.005 }],
+  ["P0", pre + "G3 I5 J0 P0\n", { xy: 0.005 }],
+  ["P0.00001", pre + "G3 I5 J0 P0.00001\n", { xy: 0.005 }],
+  ["P1.0", pre + "G3 I5 J0 Z1 P1.0\n", { xy: 0.005 }],
+  ["P1234567", pre + "G3 I5 J0 P1234567\n", { xy: 0.005 }],
+  ["G00 G02 G03 G1.5", "G28\nG90\nG00 X10 Y10 Z1\nG02 X20 Y10 I5 J0\nG03 X10 Y10 I-5 J0\nG1.5 X3 Y3\n", { xy: 0.005 }],
+  ["G-0", pre + "G-0 X5 Y5\nG1 X6 Y6\n", { xy: 0.005 }],
+  ["Z of 1e21", "G90\nG1 X10 Y10 Z1000000000000000000000\nG1 X1 Y1 Z123456789012345678901234\n", { xy: 0.005 }],
+  ["command number 400 digits long", pre + "G" + "9".repeat(400) + "\nG1 X10 Y10\n", { xy: 0.005 }],
+  ["marker on line 200", many(199) + "; u1skew applied: xy=0.005 xz=0 yz=0\n" + pre, { xy: 0.005 }],
+  ["marker on line 201", many(200) + "; u1skew applied: xy=0.005 xz=0 yz=0\n" + pre + "G1 X5 Y5\n", { xy: 0.005 }],
+  ["lone CR, VT, FF", "G28\rG90\rG1 X10 Y10 Z1" + ch(11) + "G1 X20 Y20" + ch(12) + "G1 X30 Y30\r", { xy: 0.005 }],
+  ["NEL, LS, PS, FS", "G90\nG1 X10 Y10 Z1" + ch(0x85) + "G1 X20 Y20" + ch(0x2028) + "G1 X30 Y30" + ch(0x2029) + "G1 X40 Y40" + ch(0x1c) + "G1 X50 Y50\n", { xy: 0.005 }],
+  ["no-break space and US inside a line", "G90\nG1" + ch(0xa0) + "X10 Y10 Z1\nG1 X20" + ch(0x1f) + "Y20\n" + ch(0x3000) + "G1 X30 Y30\n", { xy: 0.005 }],
+  ["BOM first", ch(0xfeff) + "G90\nG1 X10 Y10 Z1\nG1 X20\n", { xy: 0.005 }],
+  ["BOM before a comment", ch(0xfeff) + "; header\nG90\nG1 X10 Y10 Z1\nG1 X20\n", { xy: 0.005 }],
+  ["zero width space in a word", "G90\nG1 X10 Y10 Z1\nG1 X2" + ch(0x200b) + "0 Y20\nG1 X5\n", { xy: 0.005 }],
+  ["long s in a macro name", "G90\nG1 X10 Y10 Z1\n" + ch(0x17f) + "ET_FAN SPEED=1\nG1 X5\nM73" + ch(0xe9) + "\nG1 X6\n", { xy: 0.005 }],
+  ["state names", pre + "SAVE_GCODE_STATE NAME=A\nG91\nM82\nRESTORE_GCODE_STATE name=a MOVE=1\nG1 X5 Y5 E1\nSAVE_GCODE_STATE_X\nRESTORE_GCODE_STATE\nG2 X6 Y6 I1 J0 E1\n", { xy: 0.005 }],
+  ["G92 then moves", pre + "G92 X0 Y0\nG1 X10 Y10\nG92 Z5\nG1 Z6\nG1 X20 Y20\nG92\nG1 X1 Y1 Z1\n", { xy: 0.005, yz: 0.001 }],
+  ["negative zero results", "G90\nG1 X0 Y0 Z0\nG1 X-0.0001 Y-0.0001\nG91\nG1 X0 Y0\nG1 X-0 Y0 E-0\n", { xy: 0.005 }],
+  ["out of bed", "G28\nG90\nG1 X5 Y260 Z0.2\nG1 X271 Y271\n", { xy: 0.03, bounds: true }],
+  ["no final newline, CRLF", "G90\r\nG1 X10 Y10 Z1\r\nG1 X20 Y20 ; end", { xy: 0.005 }],
+].map(([name, text, c]) => Object.assign({ name, text, xy: 0, xz: 0, yz: 0 }, c));
+
+const edgeRef = python(EDGE);
+let edgeBad = 0;
+const edgeKinds = { output: 0, error: 0, crash: 0 };
+EDGE.forEach((c, i) => {
+  const mine = js(c.text, c);
+  const theirs = edgeRef[i];
+  let ok;
+  if ("out" in theirs) ok = mine.out === theirs.out && !reportDiffs(mine.report, theirs.report).length;
+  else if ("error" in theirs) ok = mine.error === theirs.error;
+  else ok = "error" in mine || "crash" in mine;
+  edgeKinds["out" in theirs ? "output" : "error" in theirs ? "error" : "crash"]++;
+  if (!ok) {
+    edgeBad++;
+    console.log(`  FAIL ${c.name}\n    js: ${JSON.stringify(mine).slice(0, 400)}\n    py: ${JSON.stringify(theirs).slice(0, 400)}`);
+  }
+});
+console.log(`\nHand-written edge cases: ${EDGE.length}, differ ${edgeBad}`);
+console.log(`  (${edgeKinds.output} with output, ${edgeKinds.error} refused, ${edgeKinds.crash} where Python raises and JS refuses)`);
+if (edgeBad) failed = true;
+
 function rng(seed) {
   let a = seed >>> 0;
   return () => {

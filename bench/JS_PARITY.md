@@ -26,7 +26,17 @@ What came out (Node 24.15, Python 3.11.9, Windows):
   when a coordinate sits on a rounding boundary that shows. The same can
   happen between Python on Windows and Python on Linux. At 3 decimals the
   odds are a thousand times smaller and it has not shown up, but I can't
-  promise it never will; if it does, it is one unit in the last digit.
+  promise it never will. On an arc vertex it would be one unit in the last
+  digit. If it lands on the rounding of the segment count, one side splits
+  the arc into one more chord than the other; both stay within the chord
+  tolerance of the same curve and end on the same point.
+- 34 hand-written cases for what random files don't reach: exact rounding
+  ties, factors that are powers of two, repeated words, an arc smaller than
+  the tolerance and one exactly twice it, a radius of 1e17, `P0` and `P1.0`,
+  the marker on line 200 and on line 201, lone CR, NEL, U+2028, a BOM, a
+  no-break space inside a move, Z of 1e21, a 400-digit command number. 26 give
+  the same output, 6 the same refusal, and in 2 Python raises (OverflowError,
+  ZeroDivisionError) where the port refuses with a message.
 
 Because the output is the same bytes, the Klipper comparison in
 `KLIPPER_CHECK.md` holds for the browser version as it stands: those runs used
@@ -47,7 +57,12 @@ Two more checks go through the page itself rather than the core:
 Known differences from the Python tool:
 
 - Python reads a file that is not valid UTF-8 and keeps the odd bytes. The
-  page refuses it and says to use the command line.
+  page refuses it and says to use the command line. Both refuse a `.3mf`
+  package (a zip) and say to export plain G-code.
+- `--xy 0` on the command line writes the file with only the marker added.
+  The page asks for a factor instead.
+- The page holds the whole file in memory several times over while it works.
+  The two bench files (0.5 MB) are instant; I have not tried a 100 MB one.
 - Python accepts non-ASCII digits in a G-code word. The port only reads ASCII
   digits and leaves such a line unchanged.
 - The page refuses a factor above 0.05 (2.9 degrees), because the likely cause
@@ -70,6 +85,9 @@ Real files, docs/u1skew_core.js against u1skew/core.py
   bench/twohead/arcfit.gcode xy=0.005 xz=0.002 yz=-0.001: 25426 lines, 13565 changed, 610 arcs, differing lines 0, report fields differing 0
   bench/twohead/arcfit.gcode xy=0 xz=0 yz=0: 17884 lines, 0 changed, 0 arcs, differing lines 0, report fields differing 0
   total: 197245 lines compared, differing lines 0
+
+Hand-written edge cases: 34, differ 0
+  (26 with output, 6 refused, 2 where Python raises and JS refuses)
 
 Generated files, seeds 1..3000
   same output and same report: 1767

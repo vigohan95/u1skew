@@ -29,7 +29,8 @@ def run(case):
 
 
 def main():
-    cases = json.load(sys.stdin)
+    # stdin is the console code page on Windows, the cases are UTF-8
+    cases = json.loads(sys.stdin.buffer.read().decode("utf-8"))
     json.dump([run(c) for c in cases], sys.stdout)
 
 
