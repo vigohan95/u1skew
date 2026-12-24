@@ -1,6 +1,7 @@
 name: plugin
 on:
   push:
+    branches: [master]
     paths: ['bespok3d/**', '.github/workflows/plugin.yml']
     tags: ['plugin-*-v*']
   workflow_dispatch:
