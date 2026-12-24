@@ -1,0 +1,39 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>running</title>
+<!--
+Drops a file on docs/index.html in a real browser and prints the size and
+sha256 of what the Save link holds. Serve the repo root and open
+  tests/browser_drop.html?file=../bench/skew_square_100_u1.gcode&xy=0.005
+then compare with `python -m u1skew fix --xy 0.005 -o out.gcode <file>`.
+Headless: chrome --headless --dump-dom --virtual-time-budget=30000 <url>
+-->
+<iframe id="page" src="../docs/index.html" style="width:800px;height:600px"></iframe>
+<pre id="result"></pre>
+<script>
+const q = new URLSearchParams(location.search);
+const frame = document.getElementById("page");
+frame.addEventListener("load", async () => {
+  const res = document.getElementById("result");
+  try {
+    const d = frame.contentDocument, w = frame.contentWindow;
+    const src = q.get("file");
+    const buf = await (await fetch(src)).arrayBuffer();
+    const xy = d.getElementById("xy");
+    xy.value = q.get("xy");
+    xy.dispatchEvent(new w.Event("input"));
+    const dt = new w.DataTransfer();
+    dt.items.add(new w.File([buf], src.split("/").pop()));
+    d.getElementById("drop").dispatchEvent(new w.DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true }));
+    let hit;
+    for (let i = 0; i < 400 && !(hit = d.querySelector("#fixout a[download], #fixout .err")); i++) await new Promise(r => setTimeout(r, 50));
+    if (!hit || !hit.href) throw new Error(hit ? hit.textContent : "no result");
+    const out = await (await w.fetch(hit.href)).arrayBuffer();
+    const sum = [...new Uint8Array(await crypto.subtle.digest("SHA-256", out))].map(b => b.toString(16).padStart(2, "0")).join("");
+    res.textContent = `RESULT ${hit.download} ${out.byteLength} bytes sha256 ${sum}\n${d.querySelector("#fixout pre").textContent}`;
+  } catch (e) {
+    res.textContent = "RESULT FAIL " + e.message;
+  }
+  document.title = "done";
+});
+</script>

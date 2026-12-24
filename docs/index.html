@@ -17,6 +17,10 @@
   table { border-collapse: collapse; }
   th, td { border: 1px solid #ccc; padding: .2rem .6rem; text-align: right; }
   td:first-child { text-align: left; }
+  #xy { width: 10rem; }
+  #drop { border: 2px dashed #999; padding: 2rem 1rem; margin: 1rem 0; text-align: center; }
+  #drop.over { border-color: #070; background: #f4fbf4; }
+  #drop input { width: auto; }
 </style>
 </head>
 <body>
@@ -50,8 +54,16 @@
 
 <div id="out"></div>
 
+<h2>Fix a file right here</h2>
+<p>No Python on your machine? Slice as usual, use Export G-code, and drop the file below. The page rewrites it in your browser and hands you a corrected copy. The file is not uploaded anywhere. These are the same steps <code>u1skew fix</code> runs; I compared the two line by line on real U1 files, the numbers are in <a href="https://github.com/vigohan95/u1skew/blob/master/bench/JS_PARITY.md">bench/JS_PARITY.md</a>.</p>
+<label for="xy">factor</label><input id="xy" inputmode="decimal" placeholder="0.00497056"> <small>comes from the numbers above, or type your own</small>
+<div id="drop">Drop a .gcode file here, or pick one: <input type="file" id="file" accept=".gcode,.gco,.g"></div>
+<div id="fixout"></div>
+<p><small>Plain .gcode only, not .gcode.3mf. The bed is taken as 270 × 270 mm, and a file that would leave it after the fix is refused. Print the corrected copy, not the original.</small></p>
+
 <p><small>Source: <a href="https://github.com/vigohan95/u1skew">github.com/vigohan95/u1skew</a> (MIT). If your numbers look odd, post them in the forum thread and I'll take a look.</small></p>
 
+<script src="u1skew_core.js"></script>
 <script>
 function skewFactor(ac, bd, ad) {
   if (![ac, bd, ad].every(Number.isFinite) || Math.min(ac, bd, ad) <= 0) throw new Error("measurements must be positive numbers");
@@ -67,6 +79,8 @@ const num = id => { const v = document.getElementById(id).value.trim().replace("
 
 function render() {
   const out = document.getElementById("out");
+  const xyBox = document.getElementById("xy");
+  if (!xyTyped) xyBox.value = "";
   const ac = num("ac"), bd = num("bd"), ad = num("ad"), angle = num("angle");
   let f, note = "";
   try {
@@ -88,12 +102,14 @@ function render() {
     return;
   }
   const fs = f.toFixed(8);
+  if (!xyTyped) xyBox.value = fs;
   out.innerHTML = note +
     `<pre>factor ${fs}  (axis angle ${(90 + deg(Math.atan(f))).toFixed(4)} deg)\nuse:    --xy ${fs}</pre>` +
     `<p>Snapmaker Orca, Process → Others → Post-processing Scripts:</p>` +
     `<pre>python -m u1skew fix --xy ${fs}</pre>` +
     `<p>Then use Export G-code. Orca 2.4.3 skips scripts on Upload and Upload and Print.</p>`;
 }
+let xyTyped = false;
 const sim = document.getElementById("sim");
 const el = id => document.getElementById(id);
 const lengths = ["ac", "bd", "ad"];
@@ -113,6 +129,40 @@ el("demo").addEventListener("click", () => {
   for (const id in v) el(id).value = v[id];
   render();
   sim.hidden = false;
+  // the simulated factor must not end up applied to somebody's real file
+  if (!xyTyped) el("xy").value = "";
+});
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let saveUrl = null;
+async function fixFile(file) {
+  const box = el("fixout");
+  const fail = msg => { box.innerHTML = `<p class="err">${esc(msg)}</p>`; };
+  const xy = num("xy");
+  if (!Number.isFinite(xy) || xy === 0) return fail("Type a factor first, or fill in the measurements above.");
+  // 0.2 typed here would be 11 degrees; the usual slip is an angle in the factor box
+  if (Math.abs(xy) > 0.05) return fail(`A factor of ${xy} is ${deg(Math.atan(xy)).toFixed(1)} degrees, more than a printer frame is ever out by. This box takes the factor, not the angle.`);
+  try {
+    const r = u1skew.fixBytes(new Uint8Array(await file.arrayBuffer()), { xy });
+    if (saveUrl) URL.revokeObjectURL(saveUrl);
+    saveUrl = URL.createObjectURL(new Blob([r.bytes], { type: "text/plain" }));
+    const name = file.name.replace(/(\.[^.]*)?$/, "_u1skew$1");
+    box.innerHTML = `<pre>${esc(r.summary)}</pre>` +
+      r.report.warnings.slice(0, 5).map(w => `<p><small>warning: ${esc(w)}</small></p>`).join("") +
+      `<p><a download="${esc(name)}" href="${saveUrl}">Save ${esc(name)}</a></p>`;
+  } catch (e) {
+    fail(e.message);
+  }
+}
+el("xy").addEventListener("input", () => { xyTyped = true; });
+el("file").addEventListener("change", e => { if (e.target.files[0]) fixFile(e.target.files[0]); });
+const drop = el("drop");
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.className = "over"; });
+drop.addEventListener("dragleave", () => { drop.className = ""; });
+drop.addEventListener("drop", e => {
+  e.preventDefault();
+  drop.className = "";
+  if (e.dataTransfer.files[0]) fixFile(e.dataTransfer.files[0]);
 });
 </script>
 </body>
