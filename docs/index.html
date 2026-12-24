@@ -56,7 +56,7 @@
 
 <h2>Fix a file right here</h2>
 <p>No Python on your machine? Slice as usual, use Export G-code, and drop the file below. The page rewrites it in your browser and hands you a corrected copy. The file is not uploaded anywhere. These are the same steps <code>u1skew fix</code> runs; I compared the two line by line on real U1 files, the numbers are in <a href="https://github.com/vigohan95/u1skew/blob/master/bench/JS_PARITY.md">bench/JS_PARITY.md</a>.</p>
-<label for="xy">factor</label><input id="xy" inputmode="decimal" placeholder="0.00497056"> <small>comes from the numbers above, or type your own</small>
+<label for="xy">factor</label><input id="xy" inputmode="decimal" placeholder="0.0035"> <small>comes from the numbers above, or type your own</small>
 <div id="drop">Drop a .gcode file here, or pick one: <input type="file" id="file" accept=".gcode,.gco,.g"></div>
 <div id="fixout"></div>
 <p><small>Plain .gcode only, not .gcode.3mf. The bed is taken as 270 × 270 mm, and a file that would leave it after the fix is refused. Print the corrected copy, not the original.</small></p>
@@ -81,6 +81,7 @@ function render() {
   const out = document.getElementById("out");
   const xyBox = document.getElementById("xy");
   if (!xyTyped) xyBox.value = "";
+  stale();
   const ac = num("ac"), bd = num("bd"), ad = num("ad"), angle = num("angle");
   let f, note = "";
   try {
@@ -98,7 +99,7 @@ function render() {
       return;
     }
   } catch (e) {
-    out.innerHTML = `<p class="err">${e.message}</p>`;
+    out.innerHTML = `<p class="err">${esc(e.message)}</p>`;
     return;
   }
   const fs = f.toFixed(8);
@@ -110,6 +111,14 @@ function render() {
     `<p>Then use Export G-code. Orca 2.4.3 skips scripts on Upload and Upload and Print.</p>`;
 }
 let xyTyped = false;
+let saveUrl = null;
+const esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+// a Save link made with the previous factor must not outlive it
+function stale() {
+  if (saveUrl) URL.revokeObjectURL(saveUrl);
+  saveUrl = null;
+  document.getElementById("fixout").innerHTML = "";
+}
 const sim = document.getElementById("sim");
 const el = id => document.getElementById(id);
 const lengths = ["ac", "bd", "ad"];
@@ -121,6 +130,8 @@ function edited(id) {
     if (!sim.hidden) for (const l of lengths) if (l !== id) el(l).value = "";
   }
   sim.hidden = true;
+  // new readings win over a factor typed earlier
+  xyTyped = false;
   render();
 }
 for (const id of [...lengths, "angle"]) el(id).addEventListener("input", () => edited(id));
@@ -133,8 +144,6 @@ el("demo").addEventListener("click", () => {
   if (!xyTyped) el("xy").value = "";
 });
 
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-let saveUrl = null;
 async function fixFile(file) {
   const box = el("fixout");
   const fail = msg => { box.innerHTML = `<p class="err">${esc(msg)}</p>`; };
@@ -144,7 +153,7 @@ async function fixFile(file) {
   if (Math.abs(xy) > 0.05) return fail(`A factor of ${xy} is ${deg(Math.atan(xy)).toFixed(1)} degrees, more than a printer frame is ever out by. This box takes the factor, not the angle.`);
   try {
     const r = u1skew.fixBytes(new Uint8Array(await file.arrayBuffer()), { xy });
-    if (saveUrl) URL.revokeObjectURL(saveUrl);
+    stale();
     saveUrl = URL.createObjectURL(new Blob([r.bytes], { type: "text/plain" }));
     const name = file.name.replace(/(\.[^.]*)?$/, "_u1skew$1");
     box.innerHTML = `<pre>${esc(r.summary)}</pre>` +
@@ -154,8 +163,13 @@ async function fixFile(file) {
     fail(e.message);
   }
 }
-el("xy").addEventListener("input", () => { xyTyped = true; });
-el("file").addEventListener("change", e => { if (e.target.files[0]) fixFile(e.target.files[0]); });
+el("xy").addEventListener("input", () => { xyTyped = el("xy").value.trim() !== ""; stale(); });
+el("file").addEventListener("change", e => {
+  const f = e.target.files[0];
+  // otherwise picking the same file again after fixing the factor does nothing
+  e.target.value = "";
+  if (f) fixFile(f);
+});
 const drop = el("drop");
 drop.addEventListener("dragover", e => { e.preventDefault(); drop.className = "over"; });
 drop.addEventListener("dragleave", () => { drop.className = ""; });

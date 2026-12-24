@@ -50,7 +50,7 @@ function cli(file, xy) {
   let want = cli(square, "0.00497056");
   eq("square: save name", got && got.name, "skew_square_100_u1_u1skew.gcode");
   eq("square: bytes same as CLI", got && got.bytes.equals(want.bytes), true);
-  eq("square: summary same as CLI", els.fixout.innerHTML.match(/<pre>([^<]*)<\/pre>/)[1].replace(/&gt;/g, ">"), want.summary);
+  eq("square: summary same as CLI", els.fixout.innerHTML.match(/<pre>([^<]*)<\/pre>/)[1].replace(/&#62;/g, ">"), want.summary);
   console.log("     ", want.summary, `(${want.bytes.length} bytes)`);
 
   type("xy", "-0.0038");
@@ -58,7 +58,7 @@ function cli(file, xy) {
   got = await saved();
   want = cli(arcfit, "-0.0038");
   eq("arcfit via file picker: bytes same as CLI", got && got.bytes.equals(want.bytes), true);
-  eq("arcfit: summary same as CLI", els.fixout.innerHTML.match(/<pre>([^<]*)<\/pre>/)[1].replace(/&gt;/g, ">"), want.summary);
+  eq("arcfit: summary same as CLI", els.fixout.innerHTML.match(/<pre>([^<]*)<\/pre>/)[1].replace(/&#62;/g, ">"), want.summary);
   console.log("     ", want.summary, `(${want.bytes.length} bytes)`);
 
   // feeding the corrected file back in must be refused, as the CLI does
@@ -84,7 +84,26 @@ function cli(file, xy) {
   fs.writeFileSync(bad, Buffer.from([0x47, 0x31, 0x20, 0x58, 0x31, 0x20, 0x3b, 0xe9, 0x0a]));
   type("xy", "0.005");
   await dropFile(bad);
-  eq("not UTF-8: refused", /not valid UTF-8/.test(els.fixout.innerHTML), true);
+  eq("not UTF-8: refused", /not UTF-8 text/.test(els.fixout.innerHTML), true);
+
+  const pack = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "u1skew-")), "plate.gcode.3mf");
+  fs.writeFileSync(pack, Buffer.from([0x50, 0x4b, 3, 4, 20, 0, 0, 0, 8, 0]));
+  await dropFile(pack);
+  eq("3mf package: told to export G-code", /use Export G-code/.test(els.fixout.innerHTML), true);
+
+  // a Save link made with one factor must go when the factor changes
+  await dropFile(square);
+  eq("link shown", /download=/.test(els.fixout.innerHTML), true);
+  type("xy", "-0.005");
+  eq("factor changed: old link gone", els.fixout.innerHTML, "");
+  await dropFile(square);
+  type("ad", "99.6");
+  eq("reading changed: old link gone", els.fixout.innerHTML, "");
+
+  // new readings replace a factor typed earlier
+  type("ac", "140.4"); type("bd", "142.5"); type("ad", "99.8");
+  eq("readings win over typed factor", els.xy.value, "-0.01484720");
+  type("xy", "0.005");
 
   els.demo.l.click();
   eq("typed factor survives the demo button", els.xy.value, "0.005");
