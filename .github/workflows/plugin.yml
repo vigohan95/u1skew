@@ -1,0 +1,46 @@
+name: plugin
+on:
+  push:
+    paths: ['bespok3d/**', '.github/workflows/plugin.yml']
+    tags: ['plugin-*-v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/checkout@v4
+        with:
+          repository: Bespok3d/b3-builder
+          ref: 6a3c75ed4c743dbb0277c2bdf3fcf2067534305f
+          path: .b3-builder
+      - run: cd .b3-builder && npm ci --ignore-scripts && npm run build
+      - name: Load the rendered config with the U1 skew_correction module
+        run: |
+          curl -fsSL -o /tmp/skew_correction.py https://raw.githubusercontent.com/Snapmaker/u1-klipper/ec74215/klippy/extras/skew_correction.py
+          python3 bespok3d/check_plugin.py /tmp/skew_correction.py
+      - run: node .b3-builder/dist/cli/main.js build --source bespok3d/skew-correction --out dist --atom-repo ${{ github.repository }}
+      - name: Archive matches the manifest file list
+        run: |
+          python3 - <<'PY'
+          import glob, json, zipfile
+          b3 = glob.glob('dist/*.b3')[0]
+          z = zipfile.ZipFile(b3)
+          listed = {f['path'] for f in json.loads(z.read('manifest.json'))['files']} | {'manifest.json'}
+          assert set(z.namelist()) == listed, (z.namelist(), listed)
+          print(b3, sorted(listed))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: skew-correction
+          path: dist/
+      - if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.b3 --prerelease --title "$GITHUB_REF_NAME" --notes "Unsigned Bespok3d package. Drag it onto the Bespok3d app; it shows as an unknown publisher. Not yet tried on a real U1."

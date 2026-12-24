@@ -1,0 +1,47 @@
+{
+  "name": "skew-correction",
+  "title": "Skew Correction",
+  "version": "0.1.0",
+  "description": "Turns on Klipper's own skew correction with the XY skew you measured, so a square prints square when the X and Y gantry are not quite at 90 degrees.\n\nPrint a 100 mm square, measure the diagonals AC and BD and the side AD with calipers, and work out the skew with CALC_MEASURED_SKEW in the console or the u1skew calculator page. Paste the radians value into this plugin's XY skew field. Klipper restarts once and loads the profile when it starts. Leave the field at 0 to load the module with no correction, which is also how you measure again.\n\nTool change moves on the U1 go through toolhead.manual_move and are not corrected, only the print moves. Do not also run the u1skew G-code post-processor on the same prints, or the skew is corrected twice.",
+  "tagline": "Klipper skew correction with your measured XY skew.",
+  "category": "tuning",
+  "channel": "experiment",
+  "printer_specific": false,
+  "min_daemon_version": "0.14.0",
+  "source": "https://github.com/vigohan95/u1skew",
+  "homepage": "https://vigohan95.github.io/u1skew/",
+  "license": "https://github.com/vigohan95/u1skew/blob/master/LICENSE",
+  "publisher": "PLACEHOLDER",
+  "author": "Han Vigo",
+  "provides": [],
+  "require": [],
+  "conflicts": [],
+  "requires": {
+    "capabilities": ["klipper-generic"],
+    "variables": [
+      { "name": "SKEW_XY", "description": "XY skew in radians from CALC_MEASURED_SKEW.", "required": true, "default": "0" }
+    ]
+  },
+  "config": [
+    {
+      "key": "SKEW_XY",
+      "label": "XY skew (radians)",
+      "type": "number",
+      "default": 0,
+      "hint": "The radians value CALC_MEASURED_SKEW prints. 0 means no correction.",
+      "required": true,
+      "scope": "printer"
+    }
+  ],
+  "permissions": ["klipper-config", "restart"],
+  "install": {
+    "place": [
+      { "class": "klipper-config", "src": "files/cfg/klipper/skew-correction.cfg.tmpl", "render": true }
+    ],
+    "restart": ["klipper"]
+  },
+  "macros": [
+    { "name": "CALC_MEASURED_SKEW", "description": "Klipper's own: prints the skew for your square, changes nothing.", "params": "AC=<mm> BD=<mm> AD=<mm>" },
+    { "name": "GET_CURRENT_SKEW", "description": "Klipper's own: shows the skew in use.", "params": "" }
+  ]
+}

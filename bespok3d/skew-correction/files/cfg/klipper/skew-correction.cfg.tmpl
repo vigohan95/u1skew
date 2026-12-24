@@ -1,0 +1,13 @@
+# Placed by the skew-correction plugin. Change the value in the plugin's settings.
+[skew_correction]
+
+[skew_correction plugin]
+xy_skew: $SKEW_XY
+xz_skew: 0
+yz_skew: 0
+
+# SKEW_PROFILE LOAD resets the gcode_move position; SET_SKEW XY= does not in the U1 module.
+[delayed_gcode _SKEW_CORRECTION_LOAD]
+initial_duration: 1
+gcode:
+    SKEW_PROFILE LOAD=plugin

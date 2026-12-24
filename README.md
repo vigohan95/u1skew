@@ -75,6 +75,8 @@ No Python on the machine: open [the calc page](https://vigohan95.github.io/u1ske
 
 To see what it would do first (bounds check, arc count, largest shift) without touching the file: add `--dry-run`.
 
+With the [Bespok3d](https://github.com/Bespok3d/main-index) app on stock firmware you can skip the files and let Klipper do it: `bespok3d/skew-correction` is a plugin that turns on the U1's own `skew_correction` module with the factor you type in its settings. Use one or the other, not both. It loads into the U1 fork's module with the same numbers as `u1skew fix` (`bespok3d/check_plugin.py`), but it has not been on a real U1 yet, and it is not in the Bespok3d store, so drag the `.b3` from Releases onto the app.
+
 ## Tool offsets
 
 The U1 applies each toolhead's XY offset in firmware, after u1skew has corrected the coordinates. That offset itself is not sheared, which leaves an error of `|Δy offset| × xy` in X (and `|Δz| × yz` for XZ/YZ factors). For a 2 mm Y offset and xy = 0.0035 that is 0.007 mm — below what a nozzle can show.
