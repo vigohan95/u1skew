@@ -27,6 +27,11 @@ def _fix(ns) -> int:
     bounds = None if ns.no_bounds else Bounds(0, ns.bed_x, 0, ns.bed_y)
     with open(ns.gcode, encoding="utf-8", errors="surrogateescape", newline="") as f:
         text = f.read()
+    if text.startswith("PK"):
+        # a .gcode.3mf is a zip; rewriting it as text would wreck it
+        print("u1skew: this looks like a .3mf or zip package, not plain G-code; "
+              "use Export G-code in the slicer. File NOT modified.", file=sys.stderr)
+        return 2
     try:
         out, rep = correct_text(text, skew, bounds=bounds, chord_tol=ns.chord_tol)
     except SkewError as e:

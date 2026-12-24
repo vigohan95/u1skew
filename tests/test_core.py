@@ -399,3 +399,13 @@ def test_factor_matches_klipper_run():
                                ((143.87, 138.93, 100.00), 0.034947014),
                                ((147.46, 135.12, 100.00), 0.087504970)]:
         assert abs(skew_factor(ac, bd, ad) - want) < 1e-9
+
+
+def test_cli_refuses_a_3mf_package(tmp_path):
+    from u1skew.cli import main
+
+    f = tmp_path / "plate.gcode.3mf"
+    data = bytes([0x50, 0x4B, 3, 4, 20, 0, 0, 0, 8, 0, 0xFF, 0xFE])
+    f.write_bytes(data)
+    assert main(["fix", "--xy", "0.01", str(f)]) == 2
+    assert f.read_bytes() == data
