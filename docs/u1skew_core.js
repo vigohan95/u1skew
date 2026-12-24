@@ -50,6 +50,9 @@
   // f"{v:.{d}f}". toFixed breaks an exact tie away from zero, Python goes to
   // even. v is a tie at d decimals exactly when v * 2^(d+1) is an odd integer.
   function pyFixed(v, d) {
+    if (Object.is(v, -0)) return "-" + (0).toFixed(d);
+    // toFixed switches to exponent form at 1e21; a double that large is an integer
+    if (Math.abs(v) >= 1e21) return (v < 0 ? "-" : "") + BigInt(Math.abs(v)) + (d ? "." + "0".repeat(d) : "");
     const s = v.toFixed(d);
     const k = v * 2 ** (d + 1);
     if (!Number.isInteger(k) || k % 2 === 0) return s;
@@ -68,13 +71,14 @@
     if (!Number.isFinite(v)) return v < 0 ? "-inf" : "inf";
     if (v === 0) return Object.is(v, -0) ? "-0" : "0";
     let [mant, exp] = Math.abs(v).toExponential(p - 1).split("e");
-    const tail = Math.abs(v).toExponential(Math.min(100, p + 40)).split("e")[0].replace(".", "").slice(p);
     let digits = mant.replace(".", "");
-    const last = digits.charCodeAt(p - 1) - 48;
-    if (/^50*$/.test(tail) && last % 2 === 1) {
-      // toExponential rounded the tie up; the lower neighbour is the even one
-      [mant, exp] = (Math.abs(v) * (1 - 2 ** -52)).toExponential(p - 1).split("e");
-      digits = mant.replace(".", "");
+    // toExponential rounds an exact tie up, Python to even: when the digit
+    // before the tie is even the answer is the plain truncation
+    const [longMant, longExp] = Math.abs(v).toExponential(Math.min(100, p + 40)).split("e");
+    const long = longMant.replace(".", "");
+    if (/^50*$/.test(long.slice(p)) && (long.charCodeAt(p - 1) - 48) % 2 === 0) {
+      digits = long.slice(0, p);
+      exp = longExp;
     }
     const x = Number(exp);
     let s;
@@ -259,6 +263,8 @@
         return [line];
       }
       const code = cmd.code;
+      // Python dies here on int(float("9" * 400)); don't write a file it would not
+      if (code.endsWith("Infinity")) throw new SkewError(`line ${no}: command number out of range`);
       if (code === "G90") {
         this.absXyz = true;
         return [line];
@@ -559,12 +565,15 @@
   // What `u1skew fix` does around correct_text: decode, refuse a file that
   // would leave the bed, build the one-line summary.
   function fixBytes(bytes, { xy = 0, xz = 0, yz = 0, bedX = 270, bedY = 270, chordTol = 0.005 } = {}) {
+    if (bytes[0] === 0x50 && bytes[1] === 0x4b) {
+      throw new SkewError("this looks like a .3mf or zip package, not plain G-code; use Export G-code in the slicer");
+    }
     let text;
     try {
       // ignoreBOM keeps a leading U+FEFF in the text, as Python's utf-8 codec does
       text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
     } catch (e) {
-      throw new SkewError("file is not valid UTF-8; use the Python command line for this one");
+      throw new SkewError("file is not UTF-8 text; if it is plain G-code in another encoding, use the Python command line");
     }
     const skew = new Skew(xy, xz, yz);
     const [out, rep] = correctText(text, skew, { bounds: new Bounds(0, bedX, 0, bedY), chordTol });
